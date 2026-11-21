@@ -75,7 +75,7 @@ function EditModal({ isOpen, onClose, sentence, onSave, animal }: EditModalProps
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl p-6 max-w-md w-full max-h-[80vh] overflow-y-auto">
+      <div className="bg-white rounded-xl p-6 max-w-md w-full max-h-[80cqh] overflow-y-auto">
         <h3 className="text-lg font-semibold mb-4">Edit Sentence</h3>
         
         {/* Text input */}
@@ -227,7 +227,7 @@ export function SentenceListStep({
   };
 
   return (
-    <div className="flex flex-col items-center min-h-screen bg-white">
+    <div className="flex flex-col items-center min-h-[calc(100cqh-11rem)] bg-white">
       {/* Main content area - matches Figma exactly */}
       <div className="flex flex-col gap-6 py-20 px-0 max-w-[682px] w-full">
         {/* Heading */}

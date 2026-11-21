@@ -37,16 +37,16 @@ export function MeetCodaStep({ onNext }: CodaStepProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 text-center">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-center p-4 @min-[640px]:p-8 text-center">
       <Image
         src="/images/coda.png"
         alt="Coda"
         width={160}
         height={160}
-        className="mb-4 sm:mb-6 object-contain sm:w-[200px] sm:h-[200px]"
+        className="mb-4 @min-[640px]:mb-6 object-contain @min-[640px]:w-[200px] @min-[640px]:h-[200px]"
         priority
       />
-      <h1 className="text-3xl sm:text-4xl font-bold mb-4">Meet Coda!</h1>
+      <h1 className="text-3xl @min-[640px]:text-4xl font-bold mb-4">Meet Coda!</h1>
 
       <p className="text-fg-muted max-w-md mb-3 text-lg leading-relaxed">
         Coda is an AI that chases points — it can&apos;t see goals, missions, or maps.

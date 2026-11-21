@@ -33,7 +33,7 @@ export function MissionStep({ onNext }: CodaStepProps) {
   if (!currentLevel) return null;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 gap-6 sm:gap-8">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-center p-4 @min-[640px]:p-8 gap-6 @min-[640px]:gap-8">
       {/* Mission card — the child's side */}
       <MissionCard
         missionText={currentLevel.missionText}

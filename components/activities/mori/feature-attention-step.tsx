@@ -36,7 +36,7 @@ export function FeatureAttentionStep({ onNext }: MoriStepProps) {
   const activeInfo = FEATURES.find(f => f.key === active) ?? null;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-center p-8 text-center">
       <h1 className="text-4xl font-bold mb-3">How Mori Looks at Creatures</h1>
       <p className="text-fg-muted max-w-md mb-8 text-base">
         Mori doesn&apos;t know what a creature <em>is</em>. It only looks at <strong>features</strong> — shape,

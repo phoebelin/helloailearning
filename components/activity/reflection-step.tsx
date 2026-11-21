@@ -92,7 +92,7 @@ export function ReflectionStep({
   };
 
   return (
-    <div className="relative min-h-screen bg-white">
+    <div className="relative min-h-[calc(100cqh-11rem)] bg-white">
       {/* Main content */}
       <div className="pt-20 pb-20 px-4 max-w-[682px] mx-auto relative">
         {/* Heading */}
@@ -319,7 +319,7 @@ export function ReflectionStep({
                 opacity: 1;
               }
               100% {
-                transform: translate(${translateX}%, 100vh) rotate(${rotation}deg) scale(0);
+                transform: translate(${translateX}%, 100cqh) rotate(${rotation}deg) scale(0);
                 opacity: 0;
               }
             }

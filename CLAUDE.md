@@ -34,7 +34,8 @@ Secrets live in `.env.local` (Google Cloud TTS creds, Notion token). Not committ
 | --- | --- |
 | `app/page.tsx` | Marketing landing page + waitlist form |
 | `app/courses/` | Course catalog (gates lessons on completion) |
-| `app/lessons/` | Lesson pages: `how-machines-learn` (Zhorai), `how-machines-use-patterns` (Mori), `how-machines-update-understanding` (Pippy) |
+| `components/lessons/` | Lessons (Zhorai, Mori, Pippy, Coda) — rendered as cards on `/canvas` inside `LessonHost`; registry in `lib/data/lessons.ts` |
+| `app/lessons/` | Redirects only: old `/lessons/<route>` URLs → `/canvas?lesson=<id>` |
 | `app/api/` | `waitlist` (Notion), `tts` (Google Cloud) |
 | `components/activities/<name>/` | Step components for newer activities (mori, pippy) |
 | `components/activity/` | Step components for the original Zhorai activity |
@@ -65,8 +66,11 @@ To add an activity, follow the Mori skeleton:
 3. **Context** — `lib/context/<name>-activity-context.tsx`: a provider holding the
    step sequence + state machine (`goToStep`, `nextStep`, domain actions, derived values).
 4. **Steps** — `components/activities/<name>/*`: one component per step, presentational.
-5. **Page** — `app/lessons/<route>/page.tsx`: wraps content in the provider and maps
-   steps to scroll sections.
+5. **Lesson** — `components/lessons/<name>-lesson.tsx`: wraps content in the provider and maps
+   steps to scroll sections. Register it in `lib/data/lessons.ts` + `lesson-registry.tsx`.
+   Lessons run inside a canvas card, not a window: size against the card with `100cqh` and
+   `@min-[768px]:` container variants — never `min-h-screen`, `vh`, `md:` or `window.innerWidth`
+   (use `useLessonHost()` for the card size and `exit()`).
 6. **Completion** — call `markActivityAsCompleted('<activity-id>')` at the end; the
    courses page listens for the `activity-completed` event to unlock the next lesson.
 
@@ -86,13 +90,8 @@ remove that stub — any page importing the ML code (`lib/ml/*`) will break the 
 
 ## Design principles (from the PRD — apply to curriculum work too)
 
-1. **On-device by default.** Prefer in-browser models (`@xenova/transformers`, and per
-   the PRD, TF.js/MediaPipe) over server API calls. Cheaper, faster, and COPPA-friendly.
-2. **The child is the designer, not the consumer.** Activities require real decisions
-   before any payoff. "Click button, get cool thing" is not acceptable. Failure should
-   be visible and instructive.
-3. **Show the work, not just the output.** Make the learner's reasoning/decisions visible.
-4. **Compliance is architectural.** Audience is K-12, mostly under-13. Never send child
+1. **Show the work, not just the output.** Make the learner's reasoning/decisions visible.
+2. **Compliance is architectural.** Audience is K-12, mostly under-13. Never send child
    data to a third-party service without explicit consent. Keep biometric/voice/camera
    data on-device. (Mostly forward-looking, but design with it in mind now.)
 
@@ -104,7 +103,7 @@ remove that stub — any page importing the ML code (`lib/ml/*`) will break the 
   a dated report (see `qa-report-*.md`, `README_QA.md`). Run it after building/changing a flow.
 - **PR review:** every PR is reviewed by Claude and left for the maintainer (@phoebelin) to
   merge — **nothing is auto-merged.** When reviewing: check correctness and the conventions
-  above, keep the on-device/COPPA principles in mind, and flag the PR's scope —
+  above, keep the COPPA principles in mind, and flag the PR's scope —
   **milestone** (route/activity additions; anything touching auth, accounts, consent,
   moderation, data, or payments; build/CI/config or core shared infra; or large/multi-area
   changes → needs careful human review) vs **low-risk** (small, localized bug fixes). When

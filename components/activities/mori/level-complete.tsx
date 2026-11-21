@@ -18,7 +18,7 @@ export function LevelComplete({ onNext }: MoriStepProps) {
   const yesCreatures = currentLevel.starterSet.filter(c => currentLevel.trueRule(c));
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-center p-8 text-center">
       {/* Celebration */}
       <div className="text-5xl mb-4 animate-bounce">🎉</div>
       <Image

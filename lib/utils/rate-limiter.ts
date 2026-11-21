@@ -22,7 +22,7 @@ interface RateLimitConfig {
   maxRequests: number;
 }
 
-class RateLimiter {
+export class RateLimiter {
   private ipLimits: Map<string, RateLimitEntry> = new Map();
   private globalCount = 0;
   private globalWindowStart = Date.now();
@@ -41,6 +41,8 @@ class RateLimiter {
     this.cleanupInterval = setInterval(() => {
       this.cleanup();
     }, 5 * 60 * 1000);
+    // Don't keep the process (or Jest workers) alive just for cleanup.
+    this.cleanupInterval.unref?.();
   }
 
   /**
@@ -147,6 +149,27 @@ export const ttsRateLimiter = new RateLimiter(
     windowMs: 15 * 60 * 1000, // 15 minutes
     maxRequests: 3000,
   }
+);
+
+/**
+ * Song lyrics limiter (PRD 0005). One LLM call per song; generous but bounded.
+ * - Per-IP: 30 per 15 minutes
+ * - Global per-instance: 300 per 15 minutes
+ */
+export const lyricsRateLimiter = new RateLimiter(
+  { windowMs: 15 * 60 * 1000, maxRequests: 30 },
+  { windowMs: 15 * 60 * 1000, maxRequests: 300 }
+);
+
+/**
+ * Song music-generation limiter (PRD 0005). Each call costs real money
+ * (~$0.15/song on ElevenLabs), so this is the tightest limit in the app.
+ * - Per-IP: 15 per 15 minutes (a household making several songs)
+ * - Global per-instance: 100 per 15 minutes (bill-protection backstop)
+ */
+export const songRateLimiter = new RateLimiter(
+  { windowMs: 15 * 60 * 1000, maxRequests: 15 },
+  { windowMs: 15 * 60 * 1000, maxRequests: 100 }
 );
 
 /**

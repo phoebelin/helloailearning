@@ -191,7 +191,7 @@ export function ConveyorBelt({
         These are the animals Pippy studied — each one already labeled by whoever collected the data.
       </p>
 
-      <div className="flex flex-col sm:flex-row gap-4 items-stretch">
+      <div className="flex flex-col @min-[640px]:flex-row gap-4 items-stretch">
         {/* Belt column */}
         <div className="flex-1 flex flex-col justify-center gap-2 min-w-0">
           <div
@@ -225,7 +225,7 @@ export function ConveyorBelt({
         </div>
 
         {/* Piles column */}
-        <div className="flex flex-col gap-4 w-full sm:w-[280px] shrink-0">
+        <div className="flex flex-col gap-4 w-full @min-[640px]:w-[280px] shrink-0">
           <Pile ref={yesPileRef} items={yesPile} label="YES" color="#15803D" bg="#DCFCE7" border="#86EFAC" />
           <Pile ref={noPileRef}  items={noPile}  label="NO"  color="#B91C1C" bg="#FEE2E2" border="#FCA5A5" />
         </div>

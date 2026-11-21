@@ -6,7 +6,7 @@ import { MoriStepProps } from '@/types/mori-activity';
 
 export function IntroductionStep({ onNext }: MoriStepProps) {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-center p-8 text-center">
       <Image
         src="/images/mori-course.png"
         alt="Mori"

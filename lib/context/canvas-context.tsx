@@ -1,0 +1,501 @@
+'use client';
+
+/**
+ * Canvas state (PRD 0005). One provider holds every card, the viewport, the
+ * onboarding flag, Zhorai's side-panel messages and song generation. Components
+ * stay presentational and talk to this context only.
+ */
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import type {
+  CanvasCard,
+  CanvasState,
+  LessonCard,
+  MenuChoiceId,
+  MenuMode,
+  SongCard,
+  SongCardData,
+  SongRecord,
+  Viewport,
+  ZhoraiEvent,
+  ZhoraiMessage,
+} from '@/types/canvas';
+import {
+  createEmptyCanvasState,
+  localCanvasStore,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  type CanvasStore,
+} from '@/lib/canvas/canvas-storage';
+import { placeNewCard, viewportToReveal } from '@/lib/canvas/placement';
+import { base64ToBlob, clearAllAudio, deleteAudio, putAudio } from '@/lib/canvas/audio-store';
+import { FRIENDLY_ERRORS, MENU_CHOICES, ZHORAI_LINES } from '@/lib/data/canvas-content';
+import { LESSONS, type LessonId } from '@/lib/data/lessons';
+
+const SAVE_DEBOUNCE_MS = 300;
+
+function uid(prefix: string): string {
+  const rand =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return `${prefix}-${rand}`;
+}
+
+interface ApiErrorBody {
+  error?: string;
+  code?: 'moderation' | 'rate_limited' | 'invalid' | 'provider' | 'forbidden';
+}
+
+function friendlyError(status: number, body: ApiErrorBody | null): string {
+  if (body?.code === 'moderation') return FRIENDLY_ERRORS.moderation;
+  if (status === 429 || body?.code === 'rate_limited') return FRIENDLY_ERRORS.rateLimited;
+  return FRIENDLY_ERRORS.generic;
+}
+
+async function postJson<T>(url: string, payload: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch {
+    throw new Error(FRIENDLY_ERRORS.network);
+  }
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    /* non-JSON */
+  }
+  if (!res.ok) throw new Error(friendlyError(res.status, body as ApiErrorBody | null));
+  return body as T;
+}
+
+export interface LyricsResponse {
+  title: string;
+  lyrics: string;
+  stylePrompt: string;
+  logprobs: SongRecord['logprobs'];
+  provider: SongRecord['lyricsProvider'];
+  model: string;
+}
+
+export interface GenerateResponse {
+  audioBase64: string;
+  mimeType: string;
+  provider: SongRecord['provider'];
+  providerParams: SongRecord['providerParams'];
+  stylePrompt: string;
+  musicPromptSent: string;
+  durationSec?: number;
+}
+
+interface CanvasContextValue {
+  isHydrated: boolean;
+  cards: CanvasCard[];
+  viewport: Viewport;
+  hasOnboarded: boolean;
+  menuMode: MenuMode;
+  messages: ZhoraiMessage[];
+  unreadCount: number;
+  isPanelOpen: boolean;
+  expandedCardId: string | null;
+
+  setBoardSize: (size: { width: number; height: number }) => void;
+  setViewport: (vp: Viewport | ((prev: Viewport) => Viewport)) => void;
+  zoomBy: (factor: number, anchor?: { x: number; y: number }) => void;
+  resetView: () => void;
+  moveCard: (id: string, x: number, y: number) => void;
+  bringToFront: (id: string) => void;
+  removeCard: (id: string) => void;
+  completeOnboarding: () => void;
+  setMenuMode: (mode: MenuMode) => void;
+  chooseMenuItem: (id: MenuChoiceId) => void;
+  /** Add (or focus the existing) card for a lesson; `expand` also opens it. */
+  openLesson: (lessonId: LessonId, opts?: { expand?: boolean }) => void;
+  updateSongInput: (id: string, patch: Partial<Pick<SongCardData, 'inputMode' | 'prompt' | 'lyricsInput' | 'styleInput'>>) => void;
+  generateSong: (id: string) => Promise<void>;
+  expandCard: (id: string) => void;
+  collapseCard: () => void;
+  setPanelOpen: (open: boolean) => void;
+  postZhorai: (event: ZhoraiEvent) => void;
+  startOver: () => void;
+}
+
+const CanvasContext = createContext<CanvasContextValue | null>(null);
+
+export function CanvasProvider({
+  children,
+  store = localCanvasStore,
+}: {
+  children: React.ReactNode;
+  store?: CanvasStore;
+}) {
+  const [state, setState] = useState<CanvasState>(createEmptyCanvasState);
+  const [isHydrated, setIsHydrated] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const boardSizeRef = useRef({ width: 1280, height: 800 });
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const panelOpenRef = useRef(isPanelOpen);
+  panelOpenRef.current = isPanelOpen;
+
+  // Hydrate from storage on the client only (avoids SSR mismatch).
+  useEffect(() => {
+    setState(store.load());
+    setIsHydrated(true);
+  }, [store]);
+
+  // Debounced persistence.
+  useEffect(() => {
+    if (!isHydrated) return;
+    const t = setTimeout(() => store.save(state), SAVE_DEBOUNCE_MS);
+    return () => clearTimeout(t);
+  }, [state, isHydrated, store]);
+
+  // Flush on tab close so the latest drag/pan isn't lost.
+  useEffect(() => {
+    if (!isHydrated) return;
+    const flush = () => store.save(stateRef.current);
+    window.addEventListener('beforeunload', flush);
+    return () => window.removeEventListener('beforeunload', flush);
+  }, [isHydrated, store]);
+
+  const setBoardSize = useCallback((size: { width: number; height: number }) => {
+    boardSizeRef.current = size;
+  }, []);
+
+  const setViewport = useCallback((vp: Viewport | ((prev: Viewport) => Viewport)) => {
+    setState((s) => ({ ...s, viewport: typeof vp === 'function' ? vp(s.viewport) : vp }));
+  }, []);
+
+  const zoomBy = useCallback((factor: number, anchor?: { x: number; y: number }) => {
+    setState((s) => {
+      const { width, height } = boardSizeRef.current;
+      const a = anchor ?? { x: width / 2, y: height / 2 };
+      const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, s.viewport.zoom * factor));
+      const k = zoom / s.viewport.zoom;
+      return {
+        ...s,
+        viewport: { zoom, x: a.x - (a.x - s.viewport.x) * k, y: a.y - (a.y - s.viewport.y) * k },
+      };
+    });
+  }, []);
+
+  const resetView = useCallback(() => {
+    setState((s) => ({ ...s, viewport: { x: 0, y: 0, zoom: 1 } }));
+  }, []);
+
+  const updateCard = useCallback(<T extends CanvasCard>(id: string, fn: (card: T) => T) => {
+    setState((s) => ({
+      ...s,
+      cards: s.cards.map((c) => (c.id === id ? fn(c as T) : c)),
+    }));
+  }, []);
+
+  const moveCard = useCallback(
+    (id: string, x: number, y: number) => updateCard(id, (c) => ({ ...c, x, y })),
+    [updateCard]
+  );
+
+  /** Re-order so the card renders last (on top). */
+  const bringToFront = useCallback((id: string) => {
+    setState((s) => {
+      const idx = s.cards.findIndex((c) => c.id === id);
+      if (idx < 0 || idx === s.cards.length - 1) return s;
+      const cards = [...s.cards];
+      const [card] = cards.splice(idx, 1);
+      cards.push(card);
+      return { ...s, cards };
+    });
+  }, []);
+
+  const removeCard = useCallback((id: string) => {
+    const card = stateRef.current.cards.find((c) => c.id === id);
+    if (card?.kind === 'song' && card.data.song) void deleteAudio(card.data.song.audioKey);
+    setState((s) => ({ ...s, cards: s.cards.filter((c) => c.id !== id) }));
+    setExpandedCardId((cur) => (cur === id ? null : cur));
+  }, []);
+
+  const postZhorai = useCallback((event: ZhoraiEvent) => {
+    const now = Date.now();
+    const lines: ZhoraiMessage[] = ZHORAI_LINES[event].map((line, i) => ({
+      ...line,
+      id: uid('msg'),
+      event,
+      createdAt: now + i,
+    }));
+    setState((s) => ({ ...s, messages: [...s.messages, ...lines].slice(-100) }));
+    if (!panelOpenRef.current) setUnreadCount((n) => n + lines.length);
+  }, []);
+
+  const completeOnboarding = useCallback(() => {
+    if (stateRef.current.hasOnboarded) return;
+    setState((s) => ({ ...s, hasOnboarded: true }));
+    postZhorai('welcome');
+  }, [postZhorai]);
+
+  const setMenuMode = useCallback((menuMode: MenuMode) => {
+    setState((s) => ({ ...s, menuMode }));
+  }, []);
+
+  /** Add a card at an auto-placed spot, panning to reveal it if needed. */
+  const addCard = useCallback((build: (pos: { x: number; y: number }) => CanvasCard) => {
+    setState((s) => {
+      const kind = build({ x: 0, y: 0 }).kind;
+      const pos = placeNewCard(kind, s.cards, s.viewport, boardSizeRef.current);
+      const card = build(pos);
+      const reveal = viewportToReveal(card, s.viewport, boardSizeRef.current);
+      return { ...s, cards: [...s.cards, card], viewport: reveal ?? s.viewport };
+    });
+  }, []);
+
+  const openLesson = useCallback<CanvasContextValue['openLesson']>(
+    (lessonId, opts) => {
+      // One card per lesson — focus the existing one.
+      const existing = stateRef.current.cards.find(
+        (c): c is LessonCard => c.kind === 'lesson' && c.lessonId === lessonId
+      );
+      let id = existing?.id;
+      if (existing) {
+        const reveal = viewportToReveal(existing, stateRef.current.viewport, boardSizeRef.current);
+        if (reveal) setState((s) => ({ ...s, viewport: reveal }));
+        bringToFront(existing.id);
+      } else {
+        id = uid('lesson');
+        const newId = id;
+        addCard(
+          (pos): LessonCard => ({
+            id: newId,
+            kind: 'lesson',
+            title: LESSONS[lessonId].title,
+            lessonId,
+            createdAt: Date.now(),
+            ...pos,
+          })
+        );
+      }
+      if (opts?.expand && id) {
+        setExpandedCardId(id);
+        // Zhorai's side-panel lines are written for the Zhorai lesson only.
+        if (lessonId === 'zhorai') postZhorai('lesson-opened');
+      }
+    },
+    [addCard, bringToFront, postZhorai]
+  );
+
+  const chooseMenuItem = useCallback(
+    (id: MenuChoiceId) => {
+      const choice = MENU_CHOICES.find((c) => c.id === id);
+      if (!choice || choice.isComingSoon) return;
+      const now = Date.now();
+
+      if (id === 'create-song') {
+        addCard(
+          (pos): SongCard => ({
+            id: uid('song'),
+            kind: 'song',
+            title: choice.title,
+            createdAt: now,
+            ...pos,
+            data: { inputMode: 'prompt', prompt: '', lyricsInput: '', styleInput: '', status: 'input' },
+          })
+        );
+      } else if (id === 'teach-zhorai') {
+        openLesson('zhorai');
+      }
+    },
+    [addCard, openLesson]
+  );
+
+  const updateSongData = useCallback(
+    (id: string, patch: Partial<SongCardData>) =>
+      updateCard<SongCard>(id, (c) => ({ ...c, data: { ...c.data, ...patch } })),
+    [updateCard]
+  );
+
+  const updateSongInput = useCallback<CanvasContextValue['updateSongInput']>(
+    (id, patch) => updateSongData(id, patch),
+    [updateSongData]
+  );
+
+  const generateSong = useCallback(
+    async (id: string) => {
+      const card = stateRef.current.cards.find((c): c is SongCard => c.id === id && c.kind === 'song');
+      if (!card || card.data.status === 'generating') return;
+      const { inputMode, prompt, lyricsInput, styleInput } = card.data;
+      const useOwnLyrics = inputMode === 'lyrics';
+      const text = (useOwnLyrics ? lyricsInput : prompt).trim();
+      if (!text) return;
+
+      postZhorai('song-started');
+
+      try {
+        // Stage 1 — lyrics (skipped when the user wrote their own).
+        let lyricsResult: LyricsResponse;
+        if (useOwnLyrics) {
+          updateSongData(id, { status: 'generating', stage: 'music', skippedLyrics: true, error: undefined });
+          lyricsResult = {
+            title: card.title === 'Create a song' ? 'My song' : card.title,
+            lyrics: text,
+            stylePrompt: styleInput.trim(),
+            logprobs: null,
+            provider: undefined,
+            model: '',
+          };
+        } else {
+          updateSongData(id, { status: 'generating', stage: 'lyrics', skippedLyrics: false, error: undefined });
+          lyricsResult = await postJson<LyricsResponse>('/api/song/lyrics', { prompt: text });
+          updateSongData(id, { stage: 'music' });
+        }
+
+        // Stage 2 — music.
+        const music = await postJson<GenerateResponse>('/api/song/generate', {
+          lyrics: lyricsResult.lyrics,
+          style: lyricsResult.stylePrompt,
+        });
+
+        const songId = uid('track');
+        const blob = base64ToBlob(music.audioBase64, music.mimeType);
+        await putAudio(songId, blob);
+
+        const song: SongRecord = {
+          id: songId,
+          title: lyricsResult.title,
+          prompt: useOwnLyrics ? '' : text,
+          lyrics: lyricsResult.lyrics,
+          lyricsSource: useOwnLyrics ? 'user' : 'llm',
+          lyricsProvider: lyricsResult.provider,
+          lyricsModel: lyricsResult.model || undefined,
+          logprobs: lyricsResult.logprobs ?? null,
+          stylePrompt: music.stylePrompt,
+          musicPromptSent: music.musicPromptSent,
+          provider: music.provider,
+          providerParams: music.providerParams,
+          audioKey: songId,
+          mimeType: music.mimeType,
+          durationSec: music.durationSec,
+          createdAt: Date.now(),
+        };
+        updateCard<SongCard>(id, (c) => ({
+          ...c,
+          title: song.title,
+          data: { ...c.data, status: 'ready', stage: undefined, error: undefined, song },
+        }));
+        postZhorai('song-ready');
+      } catch (error) {
+        updateSongData(id, {
+          status: 'error',
+          stage: undefined,
+          error: error instanceof Error ? error.message : FRIENDLY_ERRORS.generic,
+        });
+        postZhorai('song-error');
+      }
+    },
+    [postZhorai, updateCard, updateSongData]
+  );
+
+  const expandCard = useCallback(
+    (id: string) => {
+      setExpandedCardId(id);
+      bringToFront(id);
+      const card = stateRef.current.cards.find((c) => c.id === id);
+      if (card?.kind === 'lesson' && card.lessonId === 'zhorai') postZhorai('lesson-opened');
+    },
+    [bringToFront, postZhorai]
+  );
+
+  const collapseCard = useCallback(() => setExpandedCardId(null), []);
+
+  const setPanelOpen = useCallback((open: boolean) => {
+    setIsPanelOpen(open);
+    if (open) setUnreadCount(0);
+  }, []);
+
+  const startOver = useCallback(() => {
+    store.clear();
+    void clearAllAudio();
+    setState(createEmptyCanvasState());
+    setExpandedCardId(null);
+    setUnreadCount(0);
+    setIsPanelOpen(false);
+  }, [store]);
+
+  const value = useMemo<CanvasContextValue>(
+    () => ({
+      isHydrated,
+      cards: state.cards,
+      viewport: state.viewport,
+      hasOnboarded: state.hasOnboarded,
+      menuMode: state.menuMode,
+      messages: state.messages,
+      unreadCount,
+      isPanelOpen,
+      expandedCardId,
+      setBoardSize,
+      setViewport,
+      zoomBy,
+      resetView,
+      moveCard,
+      bringToFront,
+      removeCard,
+      completeOnboarding,
+      setMenuMode,
+      chooseMenuItem,
+      openLesson,
+      updateSongInput,
+      generateSong,
+      expandCard,
+      collapseCard,
+      setPanelOpen,
+      postZhorai,
+      startOver,
+    }),
+    [
+      isHydrated,
+      state,
+      unreadCount,
+      isPanelOpen,
+      expandedCardId,
+      setBoardSize,
+      setViewport,
+      zoomBy,
+      resetView,
+      moveCard,
+      bringToFront,
+      removeCard,
+      completeOnboarding,
+      setMenuMode,
+      chooseMenuItem,
+      openLesson,
+      updateSongInput,
+      generateSong,
+      expandCard,
+      collapseCard,
+      setPanelOpen,
+      postZhorai,
+      startOver,
+    ]
+  );
+
+  return <CanvasContext.Provider value={value}>{children}</CanvasContext.Provider>;
+}
+
+export function useCanvas(): CanvasContextValue {
+  const ctx = useContext(CanvasContext);
+  if (!ctx) throw new Error('useCanvas must be used within a CanvasProvider');
+  return ctx;
+}

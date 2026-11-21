@@ -1,0 +1,147 @@
+'use client';
+
+/**
+ * Infinite canvas surface: dot-grid background, drag the background to pan,
+ * scroll / pinch to zoom around the cursor. Cards render inside a single
+ * transformed layer so they pan and zoom together.
+ */
+
+import React, { useEffect, useRef } from 'react';
+import { useCanvas } from '@/lib/context/canvas-context';
+
+const GRID = 24;
+
+export function CanvasBoard({ children }: { children: React.ReactNode }) {
+  const { viewport, setViewport, zoomBy, setBoardSize } = useCanvas();
+  const ref = useRef<HTMLDivElement>(null);
+  const pan = useRef<{ pointerId: number; startX: number; startY: number; vx: number; vy: number } | null>(null);
+
+  // Track board size for placement / centring.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => {
+      setBoardSize({ width: entry.contentRect.width, height: entry.contentRect.height });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [setBoardSize]);
+
+  // Figma-style navigation. Wheel needs a non-passive listener to preventDefault
+  // (stops page scroll and browser zoom).
+  //  - two-finger trackpad scroll / mouse wheel → pan (shift+wheel pans sideways)
+  //  - trackpad pinch (arrives as ctrl+wheel) or ⌘/ctrl+wheel → zoom around the cursor
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      const isZoom = e.ctrlKey || e.metaKey;
+      // Let scrollable regions inside cards (e.g. lyrics) scroll normally.
+      const target = e.target as HTMLElement;
+      if (!isZoom && target.closest('[data-canvas-scroll]')) return;
+      e.preventDefault();
+
+      // Normalise line/page deltas (some mice) to pixels.
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1;
+      let dx = e.deltaX * unit;
+      let dy = e.deltaY * unit;
+
+      if (isZoom) {
+        const rect = el.getBoundingClientRect();
+        const anchor = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        // Pinch gives small deltas; ⌘+mouse wheel gives large ones — clamp so both feel smooth.
+        const step = Math.max(-50, Math.min(50, dy));
+        zoomBy(Math.exp(-step * 0.01), anchor);
+        return;
+      }
+
+      // Shift + vertical wheel = horizontal pan (mouse users).
+      if (e.shiftKey && dx === 0) {
+        dx = dy;
+        dy = 0;
+      }
+      setViewport((vp) => ({ ...vp, x: vp.x - dx, y: vp.y - dy }));
+    };
+
+    // Safari doesn't send ctrl+wheel for pinch; it sends proprietary gesture events.
+    let gestureScale = 1;
+    const onGestureStart = (e: Event) => {
+      e.preventDefault();
+      gestureScale = 1;
+    };
+    const onGestureChange = (e: Event) => {
+      e.preventDefault();
+      const g = e as Event & { scale: number; clientX: number; clientY: number };
+      const rect = el.getBoundingClientRect();
+      zoomBy(g.scale / gestureScale, { x: g.clientX - rect.left, y: g.clientY - rect.top });
+      gestureScale = g.scale;
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('gesturestart', onGestureStart);
+    el.addEventListener('gesturechange', onGestureChange);
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('gesturestart', onGestureStart);
+      el.removeEventListener('gesturechange', onGestureChange);
+    };
+  }, [zoomBy, setViewport]);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Middle-button drag pans from anywhere (like Figma); left-drag pans only on the background.
+    const onBackground = e.target === e.currentTarget || !!(e.target as HTMLElement).dataset.canvasLayer;
+    if (!(e.button === 1 || (e.button === 0 && onBackground))) return;
+    if (e.button === 1) e.preventDefault(); // no autoscroll cursor
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pan.current = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, vx: viewport.x, vy: viewport.y };
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const p = pan.current;
+    if (!p || p.pointerId !== e.pointerId) return;
+    setViewport((vp) => ({ ...vp, x: p.vx + (e.clientX - p.startX), y: p.vy + (e.clientY - p.startY) }));
+  };
+
+  const endPan = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pan.current?.pointerId === e.pointerId) pan.current = null;
+  };
+
+  const gridSize = GRID * viewport.zoom;
+
+  return (
+    <div
+      ref={ref}
+      data-testid="canvas-board"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endPan}
+      onPointerCancel={endPan}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        overflow: 'hidden',
+        touchAction: 'none',
+        cursor: pan.current ? 'grabbing' : 'grab',
+        backgroundColor: 'var(--canvas-bg, #f7f7f8)',
+        backgroundImage: 'radial-gradient(circle, var(--canvas-dot, #d4d4d8) 1.2px, transparent 1.3px)',
+        backgroundSize: `${gridSize}px ${gridSize}px`,
+        backgroundPosition: `${viewport.x}px ${viewport.y}px`,
+      }}
+    >
+      <div
+        data-canvas-layer="true"
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          width: 0,
+          height: 0,
+          transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
+          transformOrigin: '0 0',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}

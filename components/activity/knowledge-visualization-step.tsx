@@ -433,8 +433,7 @@ export function KnowledgeVisualizationStep({
                     });
                   }, 100); // Same 100ms delay as existing navigation
                 } else {
-                  // Fallback to top if step not found
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  // Fallback: nothing to scroll to (lessons scroll inside their card)
                 }
                 // Call the ecosystem change handler
                 if (onChangeEcosystem) {

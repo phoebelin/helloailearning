@@ -29,8 +29,8 @@ export function InvestigateTrainingStep({ onNext }: InvestigateTrainingStepProps
     : "Here are all the animals I studied — each one already labeled YES or NO…";
 
   return (
-    <div className="flex flex-col items-center p-4 sm:p-8 max-w-5xl mx-auto gap-6">
-      <h1 className="text-2xl sm:text-3xl font-bold text-center">What Pippy Learned From</h1>
+    <div className="flex flex-col items-center p-4 @min-[640px]:p-8 max-w-5xl mx-auto gap-6">
+      <h1 className="text-2xl @min-[640px]:text-3xl font-bold text-center">What Pippy Learned From</h1>
 
       <p className="text-fg-muted text-center max-w-lg leading-relaxed text-sm">
         Pippy doesn&rsquo;t really &ldquo;know&rdquo; what {currentLevel.targetCategoryLabel.toLowerCase()} are.

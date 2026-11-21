@@ -14,7 +14,7 @@ export function ObserveStep({ onNext }: MoriStepProps) {
   const noCreatures  = currentLevel.starterSet.filter(c => !currentLevel.trueRule(c));
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start pt-10 pb-16 px-6 text-center">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-start pt-10 pb-16 px-6 text-center">
       <div className="mb-2">
         <span className="text-xs font-semibold text-[#967FD8] uppercase tracking-widest">
           {currentLevel.title}
@@ -47,7 +47,7 @@ export function ObserveStep({ onNext }: MoriStepProps) {
         </div>
 
         {/* Divider */}
-        <div className="w-px bg-fill self-stretch hidden sm:block" />
+        <div className="w-px bg-fill self-stretch hidden @min-[640px]:block" />
 
         {/* NO column */}
         <div>

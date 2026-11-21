@@ -4,19 +4,19 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { PippyCharacter } from './pippy-character';
 import { usePippyActivity } from '@/lib/context/pippy-activity-context';
-import { useRouter } from 'next/navigation';
+import { useLessonHost } from '@/components/lessons/lesson-host';
 
 export function SessionSummaryStep() {
   const { state, resetActivity } = usePippyActivity();
-  const router = useRouter();
+  const { exit } = useLessonHost();
 
   const levelsSolved = state.levelsCompletedThisSession.length;
   const totalSolved  = state.totalLevelsCompleted;
   const highest      = state.highestLevelReached;
 
   return (
-    <div className="flex flex-col items-center p-4 sm:p-8 max-w-xl mx-auto gap-6 text-center">
-      <h1 className="text-2xl sm:text-3xl font-bold">Great work, data detective! 🔍</h1>
+    <div className="flex flex-col items-center p-4 @min-[640px]:p-8 max-w-xl mx-auto gap-6 text-center">
+      <h1 className="text-2xl @min-[640px]:text-3xl font-bold">Great work, data detective! 🔍</h1>
 
       <PippyCharacter
         expression="happy"
@@ -25,7 +25,7 @@ export function SessionSummaryStep() {
       />
 
       {/* Stats */}
-      <div className="flex flex-wrap justify-center gap-4 sm:gap-8 text-center">
+      <div className="flex flex-wrap justify-center gap-4 @min-[640px]:gap-8 text-center">
         <div>
           <p className="text-3xl font-bold text-[#967FD8]">{levelsSolved}</p>
           <p className="text-sm text-fg-muted">solved this session</p>
@@ -62,7 +62,7 @@ export function SessionSummaryStep() {
       </div>
 
       {/* Buttons */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col @min-[640px]:flex-row gap-3">
         <Button
           onClick={resetActivity}
           className="text-base px-8 py-3 min-h-[44px]"
@@ -72,11 +72,11 @@ export function SessionSummaryStep() {
         </Button>
         <Button
           variant="outline"
-          onClick={() => router.push('/courses')}
+          onClick={exit}
           className="text-base px-8 py-3 min-h-[44px]"
           style={{ borderRadius: '12px' }}
         >
-          Back to activities
+          Back to my canvas
         </Button>
       </div>
     </div>

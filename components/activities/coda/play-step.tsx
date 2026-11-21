@@ -189,17 +189,17 @@ export function PlayStep({ onNext }: CodaStepProps) {
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-8 gap-6">
+      <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-center p-4 @min-[640px]:p-8 gap-6">
         {/* Mission reminder (contrast: child's side) */}
         <div className="w-full max-w-2xl">
           <MissionCard missionText={currentLevel.missionText} />
         </div>
 
         {/* Main play surface */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start justify-center w-full max-w-2xl">
+        <div className="flex flex-col @min-[1024px]:flex-row gap-6 @min-[1024px]:gap-8 items-start justify-center w-full max-w-2xl">
 
           {/* Grid — measured container drives responsive tile size */}
-          <div ref={gridContainerRef} className="flex flex-col items-center gap-3 w-full lg:w-auto lg:shrink-0">
+          <div ref={gridContainerRef} className="flex flex-col items-center gap-3 w-full @min-[1024px]:w-auto @min-[1024px]:shrink-0">
             <p className="text-xs font-semibold text-fg-subtle uppercase tracking-wide text-center">
               {hasRun ? "Where Coda went" : "Drag coins onto the grid"}
             </p>
@@ -251,7 +251,7 @@ export function PlayStep({ onNext }: CodaStepProps) {
           </div>
 
           {/* Reward controls (pre-run) or receipt (post-run) */}
-          <div className="flex flex-col gap-4 w-full lg:flex-1 lg:min-w-0">
+          <div className="flex flex-col gap-4 w-full @min-[1024px]:flex-1 @min-[1024px]:min-w-0">
             {!hasRun ? (
               <>
                 {currentLevel.rewardInputMode === 'sliders' ? (

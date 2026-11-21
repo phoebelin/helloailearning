@@ -44,8 +44,8 @@ export function ObserveMistakeStep({ onNext }: ObserveMistakeStepProps) {
       : 'a night animal';
 
   return (
-    <div className="flex flex-col items-center p-4 sm:p-8 max-w-2xl mx-auto gap-6">
-      <h1 className="text-2xl sm:text-3xl font-bold text-center">Watch Pippy Take a Quiz</h1>
+    <div className="flex flex-col items-center p-4 @min-[640px]:p-8 max-w-2xl mx-auto gap-6">
+      <h1 className="text-2xl @min-[640px]:text-3xl font-bold text-center">Watch Pippy Take a Quiz</h1>
 
       <p className="text-fg-muted text-sm text-center max-w-md">
         These are brand-new animals Pippy was <strong>never trained on</strong>.

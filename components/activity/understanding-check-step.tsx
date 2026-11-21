@@ -174,7 +174,7 @@ export function UnderstandingCheckStep({
 
   return (
     <form onSubmit={(e) => e.preventDefault()}>
-      <div ref={containerRef} className="flex flex-col gap-6 py-20 px-4 max-w-[682px] mx-auto min-h-screen pb-24">
+      <div ref={containerRef} className="flex flex-col gap-6 py-20 px-4 max-w-[682px] mx-auto min-h-[calc(100cqh-11rem)] pb-24">
         {/* Main content area */}
         <div className="flex flex-col gap-6 w-full flex-1">
           

@@ -15,6 +15,7 @@ import { Center } from '@astryxdesign/core/Center';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { Nav } from '@/components/nav';
+import { lessonCanvasHref } from '@/lib/data/lessons';
 
 interface Chapter {
   id: string;
@@ -87,7 +88,7 @@ const CHAPTERS: Chapter[] = [
     description: 'How machines learn with Zhorai',
     category: 'Basics of AI',
     gradeBand: '3-5th grade',
-    href: '/lessons/how-machines-learn',
+    href: lessonCanvasHref('zhorai'),
     imageSrc: '/images/zhorai-course.png',
     imageAlt: 'Zhorai',
   },
@@ -97,7 +98,7 @@ const CHAPTERS: Chapter[] = [
     description: 'How machines use patterns with Mori',
     category: 'Basics of AI',
     gradeBand: '3-5th grade',
-    href: '/lessons/how-machines-use-patterns',
+    href: lessonCanvasHref('mori'),
     imageSrc: '/images/mori-course.png',
     imageAlt: 'Mori',
   },
@@ -107,7 +108,7 @@ const CHAPTERS: Chapter[] = [
     description: 'How machines update understanding with Pippy',
     category: 'Basics of AI',
     gradeBand: '3-5th grade',
-    href: '/lessons/how-machines-update-understanding',
+    href: lessonCanvasHref('pippy'),
     imageSrc: '/images/pippy.png',
     imageAlt: 'Pippy',
   },
@@ -117,7 +118,7 @@ const CHAPTERS: Chapter[] = [
     description: 'How machines generate things with Coda',
     category: 'Basics of AI',
     gradeBand: '3-5th grade',
-    href: '/lessons/how-machines-chase-goals',
+    href: lessonCanvasHref('coda'),
     imageSrc: '/images/coda.png',
     imageAlt: 'Coda',
   },

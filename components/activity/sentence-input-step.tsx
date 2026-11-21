@@ -7,6 +7,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useLessonHost } from '@/components/lessons/lesson-host';
 import { StepComponentProps, AnimalType, MindmapNode, Sentence, ConceptData } from '@/types/activity';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -271,16 +272,11 @@ export function SentenceInputStep({
     }
   }, [sentences, animal]);
 
-  // Check if mobile view
+  // Mobile layout follows the lesson card's width, not the browser window.
+  const { width: hostWidth } = useLessonHost();
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+    setIsMobile(hostWidth > 0 && hostWidth < 768);
+  }, [hostWidth]);
 
   const handleTranscriptChange = async (transcript: string) => {
     setCurrentTranscript(transcript);

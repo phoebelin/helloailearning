@@ -75,7 +75,7 @@ export function EcosystemSelectionStep({
       </div>
 
       {/* Action Section - Button and Example */}
-      <div className="flex flex-row items-start gap-6">
+      <div className="flex flex-col @min-[640px]:flex-row items-start gap-6">
         {/* Press and Speak Button using AudioRecorder - Fixed width container */}
         <div className="shrink-0 w-[180px]">
           <AudioRecorder

@@ -204,7 +204,7 @@ export function LabInterface({ onNext }: MoriStepProps) {
   const hintText = showHint ? HINTS[Math.min(failedSortAttempts - 2, HINTS.length - 1)] : null;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start pt-8 pb-20 px-4">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-start pt-8 pb-20 px-4">
       {/* Header */}
       <div className="mb-1">
         <span className="text-xs font-semibold text-[#967FD8] uppercase tracking-widest">
@@ -223,7 +223,7 @@ export function LabInterface({ onNext }: MoriStepProps) {
         </div>
       )}
 
-      <div className="flex flex-col lg:flex-row gap-8 w-full max-w-5xl">
+      <div className="flex flex-col @min-[1024px]:flex-row gap-8 w-full max-w-5xl">
 
         {/* ---- Left: Builder ---- */}
         <div className="flex-1 flex flex-col gap-5">

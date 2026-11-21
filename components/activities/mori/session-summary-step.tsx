@@ -3,19 +3,19 @@
 import { Button } from '@/components/ui/button';
 import { MoriStepProps } from '@/types/mori-activity';
 import { useMoriActivity } from '@/lib/context/mori-activity-context';
-import { useRouter } from 'next/navigation';
+import { useLessonHost } from '@/components/lessons/lesson-host';
 import { LEVELS } from '@/lib/data/mori-levels';
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function SessionSummaryStep({ onNext }: MoriStepProps) {
   const { state, resetActivity } = useMoriActivity();
-  const router = useRouter();
+  const { exit } = useLessonHost();
 
   const levelsSolvedThisSession = state.levelsCompletedThisSession.length;
   const reachedLevel4 = state.highestLevelReached >= 4;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-center p-8 text-center">
       <p className="text-5xl mb-4">🕵️</p>
       <h1 className="text-4xl font-bold mb-4">Great work, pattern detective!</h1>
 
@@ -63,12 +63,12 @@ export function SessionSummaryStep({ onNext }: MoriStepProps) {
           Keep playing
         </Button>
         <Button
-          onClick={() => router.push('/courses')}
+          onClick={exit}
           variant="outline"
           className="text-base px-8 py-3"
           style={{ borderRadius: '12px' }}
         >
-          Back to activities
+          Back to my canvas
         </Button>
       </div>
     </div>

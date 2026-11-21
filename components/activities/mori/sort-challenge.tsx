@@ -211,7 +211,7 @@ export function SortChallenge({ onNext }: MoriStepProps) {
   if (!currentLevel) return null;
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start pt-8 pb-20 px-4">
+    <div className="min-h-[calc(100cqh-11rem)] flex flex-col items-center justify-start pt-8 pb-20 px-4">
       {/* Header */}
       <div className="mb-1">
         <span className="text-xs font-semibold text-[#967FD8] uppercase tracking-widest">

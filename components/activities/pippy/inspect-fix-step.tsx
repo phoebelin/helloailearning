@@ -176,15 +176,15 @@ export function InspectFixStep({ onCheckBatch }: InspectFixStepProps) {
       : "Something in my training is confusing me. Can you find it?";
 
   return (
-    <div className="flex flex-col p-4 sm:p-6 max-w-3xl mx-auto gap-6">
+    <div className="flex flex-col p-4 @min-[640px]:p-6 max-w-3xl mx-auto gap-6">
       <h1 className="text-2xl font-bold text-center">Find the Bad Egg</h1>
 
       {/* Pippy + live confidence */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 @min-[768px]:grid-cols-3 gap-4">
         <div className="flex flex-col items-center">
           <PippyCharacter expression={expression} speech={speech} size={140} />
         </div>
-        <div className="md:col-span-2 flex flex-col gap-4 justify-center">
+        <div className="@min-[768px]:col-span-2 flex flex-col gap-4 justify-center">
           <ConfidenceMeter accuracy={accuracy} />
         </div>
       </div>
@@ -219,7 +219,7 @@ export function InspectFixStep({ onCheckBatch }: InspectFixStepProps) {
       )}
 
       {/* Actions */}
-      <div className="flex flex-col sm:flex-row gap-3 justify-center">
+      <div className="flex flex-col @min-[640px]:flex-row gap-3 justify-center">
         <Button
           variant="outline"
           onClick={onCheckBatch}

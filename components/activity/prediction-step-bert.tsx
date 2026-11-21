@@ -168,9 +168,9 @@ export function PredictionStep({ selectedAnimal, userSentences, onNext, onPrevio
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <div className="grid grid-cols-1 @min-[1024px]:grid-cols-2 gap-8 items-start">
         {/* Zhorai Character */}
-        <div className="flex justify-center lg:justify-end">
+        <div className="flex justify-center @min-[1024px]:justify-end">
           <div className="relative w-[200px] h-[220px]">
             <Image
               src="/images/zhorai.png"

@@ -8,9 +8,9 @@
  * Song audio is NOT stored here (too big for localStorage) — see audio-store.ts.
  */
 
-import type { CanvasCard, CanvasState, LessonCard, Viewport } from '@/types/canvas';
+import type { CanvasCard, CanvasState, LessonCard, StoryCard, Viewport } from '@/types/canvas';
 import { isLessonId } from '@/lib/data/lessons';
-import { FRIENDLY_ERRORS } from '@/lib/data/canvas-content';
+import { FRIENDLY_ERRORS, STORY_ERRORS } from '@/lib/data/canvas-content';
 
 export const CANVAS_STORAGE_KEY = 'hal-canvas-v1';
 
@@ -54,6 +54,13 @@ function sanitizeCard(card: CanvasCard): CanvasCard {
       data: { ...card.data, status: 'error', stage: undefined, error: FRIENDLY_ERRORS.interrupted },
     };
   }
+  if (card.kind === 'story' && card.data.status === 'writing') {
+    const hasPages = card.data.pages.length > 0;
+    return {
+      ...card,
+      data: { ...card.data, status: hasPages ? 'ready' : 'error', error: STORY_ERRORS.interrupted },
+    };
+  }
   return card;
 }
 
@@ -62,7 +69,9 @@ function isValidCard(card: unknown): card is CanvasCard {
   const c = card as Partial<CanvasCard>;
   return (
     typeof c.id === 'string' &&
-    (c.kind === 'song' || (c.kind === 'lesson' && isLessonId((c as Partial<LessonCard>).lessonId))) &&
+    (c.kind === 'song' ||
+      (c.kind === 'story' && Array.isArray((c as Partial<StoryCard>).data?.pages)) ||
+      (c.kind === 'lesson' && isLessonId((c as Partial<LessonCard>).lessonId))) &&
     isFiniteNumber(c.x) &&
     isFiniteNumber(c.y)
   );

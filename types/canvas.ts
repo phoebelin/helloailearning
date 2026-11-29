@@ -95,6 +95,38 @@ export interface SongCardData {
 }
 
 // ---------------------------------------------------------------------------
+// Stories (written one picture-book page at a time)
+// ---------------------------------------------------------------------------
+
+export type StoryProviderId = 'openai' | 'mock';
+
+export interface StoryPage {
+  id: string;
+  text: string;
+  /** 'llm' = written by the AI and untouched; 'edited' = the family changed it. */
+  source: 'llm' | 'edited';
+  /** The AI wrote this as the ending; no page comes after it. */
+  isLastPage?: boolean;
+  provider?: StoryProviderId;
+  model?: string;
+  /** Per-token alternatives, kept for a future "next-word guesses" layer. */
+  logprobs?: TokenLogprob[] | null;
+  createdAt: number;
+}
+
+export type StoryStatus = 'input' | 'writing' | 'ready' | 'error';
+
+export interface StoryCardData {
+  prompt: string;
+  status: StoryStatus;
+  pages: StoryPage[];
+  /** Page currently shown. */
+  pageIndex: number;
+  /** Error from the last page request, shown on the card. */
+  error?: string;
+}
+
+// ---------------------------------------------------------------------------
 // Cards
 // ---------------------------------------------------------------------------
 
@@ -118,7 +150,13 @@ export interface LessonCard extends BaseCard {
   lessonId: LessonId;
 }
 
-export type CanvasCard = SongCard | LessonCard;
+export interface StoryCard extends BaseCard {
+  kind: 'story';
+  title: string;
+  data: StoryCardData;
+}
+
+export type CanvasCard = SongCard | LessonCard | StoryCard;
 
 // ---------------------------------------------------------------------------
 // Zhorai side panel
@@ -136,6 +174,8 @@ export type ZhoraiEvent =
   | 'song-started'
   | 'song-ready'
   | 'song-error'
+  | 'story-started'
+  | 'story-error'
   | 'lesson-opened'
   | 'lesson-completed';
 

@@ -9,6 +9,7 @@ import type { CanvasCard, Point, Viewport } from '@/types/canvas';
 export const CARD_SIZE: Record<CanvasCard['kind'], { width: number; height: number }> = {
   song: { width: 360, height: 420 },
   lesson: { width: 300, height: 320 },
+  story: { width: 400, height: 460 },
 };
 
 /** Leaves room for the icon buttons that sit beside a song card. */

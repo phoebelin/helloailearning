@@ -44,7 +44,7 @@ test.describe('Canvas', () => {
 
     const menu = page.getByTestId('canvas-menu');
     await expect(menu).toBeVisible();
-    await expect(page.getByTestId('menu-choice-create-story')).toContainText('Coming soon');
+    await expect(page.getByTestId('menu-choice-create-story')).not.toContainText('Coming soon');
     await expect(page.getByTestId('menu-choice-create-animation')).toContainText('Coming soon');
 
     await page.getByTestId('menu-choice-create-song').click();

@@ -24,6 +24,9 @@ import type {
   SongCard,
   SongCardData,
   SongRecord,
+  StoryCard,
+  StoryCardData,
+  StoryPage,
   Viewport,
   ZhoraiEvent,
   ZhoraiMessage,
@@ -37,7 +40,7 @@ import {
 } from '@/lib/canvas/canvas-storage';
 import { placeNewCard, viewportToReveal } from '@/lib/canvas/placement';
 import { base64ToBlob, clearAllAudio, deleteAudio, putAudio } from '@/lib/canvas/audio-store';
-import { FRIENDLY_ERRORS, MENU_CHOICES, ZHORAI_LINES } from '@/lib/data/canvas-content';
+import { FRIENDLY_ERRORS, MENU_CHOICES, STORY_ERRORS, ZHORAI_LINES } from '@/lib/data/canvas-content';
 import { LESSONS, type LessonId } from '@/lib/data/lessons';
 
 const SAVE_DEBOUNCE_MS = 300;
@@ -55,13 +58,19 @@ interface ApiErrorBody {
   code?: 'moderation' | 'rate_limited' | 'invalid' | 'provider' | 'forbidden';
 }
 
-function friendlyError(status: number, body: ApiErrorBody | null): string {
-  if (body?.code === 'moderation') return FRIENDLY_ERRORS.moderation;
-  if (status === 429 || body?.code === 'rate_limited') return FRIENDLY_ERRORS.rateLimited;
-  return FRIENDLY_ERRORS.generic;
+interface ErrorCopy {
+  moderation: string;
+  rateLimited: string;
+  generic: string;
 }
 
-async function postJson<T>(url: string, payload: unknown): Promise<T> {
+function friendlyError(status: number, body: ApiErrorBody | null, copy: ErrorCopy): string {
+  if (body?.code === 'moderation') return copy.moderation;
+  if (status === 429 || body?.code === 'rate_limited') return copy.rateLimited;
+  return copy.generic;
+}
+
+async function postJson<T>(url: string, payload: unknown, copy: ErrorCopy = FRIENDLY_ERRORS): Promise<T> {
   let res: Response;
   try {
     res = await fetch(url, {
@@ -78,7 +87,7 @@ async function postJson<T>(url: string, payload: unknown): Promise<T> {
   } catch {
     /* non-JSON */
   }
-  if (!res.ok) throw new Error(friendlyError(res.status, body as ApiErrorBody | null));
+  if (!res.ok) throw new Error(friendlyError(res.status, body as ApiErrorBody | null, copy));
   return body as T;
 }
 
@@ -100,6 +109,21 @@ export interface GenerateResponse {
   musicPromptSent: string;
   durationSec?: number;
 }
+
+export interface StoryPageResponse {
+  title?: string;
+  text: string;
+  isLastPage: boolean;
+  logprobs: StoryPage['logprobs'];
+  provider: StoryPage['provider'];
+  model: string;
+}
+
+const STORY_ERROR_COPY: ErrorCopy = {
+  moderation: STORY_ERRORS.moderation,
+  rateLimited: 'We’ve written a lot of pages! Let’s take a short break and try again in a few minutes.',
+  generic: STORY_ERRORS.generic,
+};
 
 interface CanvasContextValue {
   isHydrated: boolean;
@@ -126,6 +150,13 @@ interface CanvasContextValue {
   openLesson: (lessonId: LessonId, opts?: { expand?: boolean }) => void;
   updateSongInput: (id: string, patch: Partial<Pick<SongCardData, 'inputMode' | 'prompt' | 'lyricsInput' | 'styleInput'>>) => void;
   generateSong: (id: string) => Promise<void>;
+  updateStoryPrompt: (id: string, prompt: string) => void;
+  /** Write page 1, or retry the page that just failed. */
+  writeNextStoryPage: (id: string) => Promise<void>;
+  /** Move one page forward/back. Going past the last written page writes a new one on the spot. */
+  turnStoryPage: (id: string, delta: 1 | -1) => void;
+  /** Replace a page's text with the family's own words. Later pages are kept. */
+  editStoryPage: (id: string, pageIndex: number, text: string) => void;
   expandCard: (id: string) => void;
   collapseCard: () => void;
   setPanelOpen: (open: boolean) => void;
@@ -314,6 +345,17 @@ export function CanvasProvider({
             data: { inputMode: 'prompt', prompt: '', lyricsInput: '', styleInput: '', status: 'input' },
           })
         );
+      } else if (id === 'create-story') {
+        addCard(
+          (pos): StoryCard => ({
+            id: uid('story'),
+            kind: 'story',
+            title: choice.title,
+            createdAt: now,
+            ...pos,
+            data: { prompt: '', status: 'input', pages: [], pageIndex: 0 },
+          })
+        );
       } else if (id === 'teach-zhorai') {
         openLesson('zhorai');
       }
@@ -408,6 +450,88 @@ export function CanvasProvider({
     [postZhorai, updateCard, updateSongData]
   );
 
+  const updateStoryData = useCallback(
+    (id: string, fn: (d: StoryCardData) => Partial<StoryCardData>) =>
+      updateCard<StoryCard>(id, (c) => ({ ...c, data: { ...c.data, ...fn(c.data) } })),
+    [updateCard]
+  );
+
+  const updateStoryPrompt = useCallback<CanvasContextValue['updateStoryPrompt']>(
+    (id, prompt) => updateStoryData(id, () => ({ prompt })),
+    [updateStoryData]
+  );
+
+  const writeNextStoryPage = useCallback(
+    async (id: string) => {
+      const card = stateRef.current.cards.find((c): c is StoryCard => c.id === id && c.kind === 'story');
+      if (!card || card.data.status === 'writing') return;
+      const { prompt, pages } = card.data;
+      if (!prompt.trim() || pages[pages.length - 1]?.isLastPage) return;
+      if (pages.length === 0) postZhorai('story-started');
+
+      updateStoryData(id, () => ({ status: 'writing', error: undefined }));
+      try {
+        const result = await postJson<StoryPageResponse>(
+          '/api/story/page',
+          { prompt: prompt.trim(), pages: pages.map((p) => p.text) },
+          STORY_ERROR_COPY
+        );
+        const page: StoryPage = {
+          id: uid('page'),
+          text: result.text,
+          source: 'llm',
+          isLastPage: result.isLastPage || undefined,
+          provider: result.provider,
+          model: result.model,
+          logprobs: result.logprobs ?? null,
+          createdAt: Date.now(),
+        };
+        updateCard<StoryCard>(id, (c) => {
+          const nextPages = [...c.data.pages, page];
+          return {
+            ...c,
+            title: c.data.pages.length === 0 && result.title ? result.title : c.title,
+            data: { ...c.data, status: 'ready', error: undefined, pages: nextPages, pageIndex: nextPages.length - 1 },
+          };
+        });
+      } catch (error) {
+        updateStoryData(id, (d) => ({
+          status: d.pages.length ? 'ready' : 'error',
+          error: error instanceof Error ? error.message : STORY_ERRORS.generic,
+        }));
+        postZhorai('story-error');
+      }
+    },
+    [postZhorai, updateCard, updateStoryData]
+  );
+
+  const turnStoryPage = useCallback<CanvasContextValue['turnStoryPage']>(
+    (id, delta) => {
+      const card = stateRef.current.cards.find((c): c is StoryCard => c.id === id && c.kind === 'story');
+      if (!card || card.data.status === 'writing') return;
+      const { pageIndex, pages } = card.data;
+      const target = pageIndex + delta;
+      if (target < 0) return;
+      if (target < pages.length) {
+        updateStoryData(id, () => ({ pageIndex: target, error: undefined }));
+      } else if (!pages[pages.length - 1]?.isLastPage) {
+        void writeNextStoryPage(id);
+      }
+    },
+    [updateStoryData, writeNextStoryPage]
+  );
+
+  const editStoryPage = useCallback<CanvasContextValue['editStoryPage']>(
+    (id, pageIndex, text) => {
+      const clean = text.trim();
+      if (!clean) return;
+      updateStoryData(id, (d) => ({
+        pages: d.pages.map((p, i) => (i === pageIndex && p.text !== clean ? { ...p, text: clean, source: 'edited' } : p)),
+      }));
+    },
+    [updateStoryData]
+  );
+
   const expandCard = useCallback(
     (id: string) => {
       setExpandedCardId(id);
@@ -458,6 +582,10 @@ export function CanvasProvider({
       openLesson,
       updateSongInput,
       generateSong,
+      updateStoryPrompt,
+      writeNextStoryPage,
+      turnStoryPage,
+      editStoryPage,
       expandCard,
       collapseCard,
       setPanelOpen,
@@ -483,6 +611,10 @@ export function CanvasProvider({
       openLesson,
       updateSongInput,
       generateSong,
+      updateStoryPrompt,
+      writeNextStoryPage,
+      turnStoryPage,
+      editStoryPage,
       expandCard,
       collapseCard,
       setPanelOpen,

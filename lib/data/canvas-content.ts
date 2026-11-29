@@ -26,7 +26,7 @@ export const ASK_ZHORAI_COPY = {
   replies: {
     'create-song': 'Let’s make a song! I put a song card on your canvas.',
     'teach-zhorai': 'Yay, you’re going to teach me! I put the lesson on your canvas.',
-    'create-story': 'Stories are coming soon! For now, we can make a song or you can teach me.',
+    'create-story': 'Let’s write a story! I put a story card on your canvas.',
     'create-animation': 'Animations are coming soon! For now, we can make a song or you can teach me.',
     options: 'Here’s what we can do with AI together. Pick one!',
     unknown: 'Hmm, I can’t help with that one. But here’s what we can do together!',
@@ -49,8 +49,7 @@ export const MENU_CHOICES: MenuChoice[] = [
     id: 'create-story',
     mode: 'create',
     title: 'Create a story',
-    description: 'Write a story together',
-    isComingSoon: true,
+    description: 'Write a picture book together, one page at a time',
   },
   {
     id: 'create-animation',
@@ -112,6 +111,34 @@ export const SONG_CARD_COPY = {
   skippedLyrics: 'Your own words',
 } as const;
 
+export const STORY_COPY = {
+  promptLabel: 'What should your story be about?',
+  promptPlaceholder: 'A shy dragon who wants to make a friend',
+  cta: 'Start my story',
+  retry: 'Try again',
+  writingFirst: 'Writing the first page…',
+  writingNext: 'Writing the next page…',
+  next: 'Next page',
+  prev: 'Previous page',
+  edit: 'Edit this page',
+  save: 'Save',
+  cancel: 'Cancel',
+  editLabel: 'Change the words on this page',
+  editedBadge: 'Your words',
+  editNote: 'The next page the AI writes will follow your new words.',
+  pageLabel: (n: number) => `Page ${n}`,
+  theEnd: 'The End',
+  maxPromptChars: 200,
+  /** Matches STORY_LIMITS.pageMax on the server. The server also decides the last page. */
+  maxPageChars: 600,
+} as const;
+
+export const STORY_ERRORS = {
+  generic: 'Oops, I couldn’t write that page. Let’s try again!',
+  moderation: 'Let’s try different words. Stories here need to be kind and friendly for everyone.',
+  interrupted: 'The story stopped while I was writing. Press Try again to keep going.',
+} as const;
+
 export const FRIENDLY_ERRORS = {
   generic: 'Oops, something went wrong making your song. Let’s try again!',
   moderation: 'Let’s try different words. Songs here need to be kind and friendly for everyone.',
@@ -142,6 +169,16 @@ export const ZHORAI_LINES: Record<ZhoraiEvent, ZhoraiLine[]> = {
   ],
   'song-error': [
     { audience: 'child', text: 'Hmm, that one didn’t work. Let’s try again together!' },
+  ],
+  'story-started': [
+    { audience: 'child', text: 'Once upon a time… I’ll write one page, then you decide what happens next!' },
+    {
+      audience: 'parent',
+      text: 'The AI writes only one page at a time and can’t see the future. Try changing a page, then ask: how did the next page change because of what you wrote?',
+    },
+  ],
+  'story-error': [
+    { audience: 'child', text: 'Oops, I lost my place in the story. Let’s try that page again!' },
   ],
   'lesson-opened': [
     { audience: 'child', text: 'Thanks for teaching me! I learn from the sentences you give me.' },

@@ -11,6 +11,7 @@ import { CanvasProvider, useCanvas } from '@/lib/context/canvas-context';
 import { CanvasBoard } from '@/components/canvas/canvas-board';
 import { CanvasCardFrame } from '@/components/canvas/canvas-card';
 import { SongCardView } from '@/components/canvas/song-card';
+import { StoryCardView } from '@/components/canvas/story-card';
 import { ExpandedLesson, LessonCardView } from '@/components/canvas/lesson-card';
 import { ZhoraiCorner } from '@/components/canvas/zhorai-corner';
 import { ZhoraiPanel } from '@/components/canvas/zhorai-panel';
@@ -44,7 +45,13 @@ function CanvasScreen() {
       <CanvasBoard>
         {cards.map((card) => (
           <CanvasCardFrame key={card.id} card={card}>
-            {card.kind === 'song' ? <SongCardView card={card} /> : <LessonCardView card={card} />}
+            {card.kind === 'song' ? (
+              <SongCardView card={card} />
+            ) : card.kind === 'story' ? (
+              <StoryCardView card={card} />
+            ) : (
+              <LessonCardView card={card} />
+            )}
           </CanvasCardFrame>
         ))}
       </CanvasBoard>

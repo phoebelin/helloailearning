@@ -167,6 +167,12 @@ export const lyricsRateLimiter = new RateLimiter(
  * - Per-IP: 15 per 15 minutes (a household making several songs)
  * - Global per-instance: 100 per 15 minutes (bill-protection backstop)
  */
+/** One request per story page; a 10-page story is 10 requests. */
+export const storyRateLimiter = new RateLimiter(
+  { windowMs: 15 * 60 * 1000, maxRequests: 60 },
+  { windowMs: 15 * 60 * 1000, maxRequests: 600 }
+);
+
 export const songRateLimiter = new RateLimiter(
   { windowMs: 15 * 60 * 1000, maxRequests: 15 },
   { windowMs: 15 * 60 * 1000, maxRequests: 100 }

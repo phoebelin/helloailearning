@@ -156,7 +156,17 @@ export interface StoryCard extends BaseCard {
   data: StoryCardData;
 }
 
-export type CanvasCard = SongCard | LessonCard | StoryCard;
+/** Song Lab opened from a song's lightbulb (PRD 0006): its cards laid out on the canvas as one group. */
+export interface SongLabCard extends BaseCard {
+  kind: 'songLab';
+  title: string;
+  /** The song card it was opened from. */
+  songCardId: string;
+  /** Seed for Song Lab's prompt card (the song's prompt, or its style for own-lyrics songs). */
+  prompt: string;
+}
+
+export type CanvasCard = SongCard | LessonCard | StoryCard | SongLabCard;
 
 // ---------------------------------------------------------------------------
 // Zhorai side panel

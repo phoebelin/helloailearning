@@ -8,7 +8,7 @@
  * Song audio is NOT stored here (too big for localStorage) — see audio-store.ts.
  */
 
-import type { CanvasCard, CanvasState, LessonCard, StoryCard, Viewport } from '@/types/canvas';
+import type { CanvasCard, CanvasState, LessonCard, SongLabCard, StoryCard, Viewport } from '@/types/canvas';
 import { isLessonId } from '@/lib/data/lessons';
 import { FRIENDLY_ERRORS, STORY_ERRORS } from '@/lib/data/canvas-content';
 
@@ -71,7 +71,10 @@ function isValidCard(card: unknown): card is CanvasCard {
     typeof c.id === 'string' &&
     (c.kind === 'song' ||
       (c.kind === 'story' && Array.isArray((c as Partial<StoryCard>).data?.pages)) ||
-      (c.kind === 'lesson' && isLessonId((c as Partial<LessonCard>).lessonId))) &&
+      (c.kind === 'lesson' && isLessonId((c as Partial<LessonCard>).lessonId)) ||
+      (c.kind === 'songLab' &&
+        typeof (c as Partial<SongLabCard>).songCardId === 'string' &&
+        typeof (c as Partial<SongLabCard>).prompt === 'string')) &&
     isFiniteNumber(c.x) &&
     isFiniteNumber(c.y)
   );

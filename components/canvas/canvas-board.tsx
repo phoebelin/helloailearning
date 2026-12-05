@@ -10,6 +10,8 @@ import React, { useEffect, useRef } from 'react';
 import { useCanvas } from '@/lib/context/canvas-context';
 
 const GRID = 24;
+/** Controls (and drag handles) inside a pannable group keep their own pointer behaviour. */
+const PAN_EXCLUDE = 'input, textarea, button, select, a, label, [role="slider"], [data-no-drag], [data-drag-handle]';
 
 export function CanvasBoard({ children }: { children: React.ReactNode }) {
   const { viewport, setViewport, zoomBy, setBoardSize } = useCanvas();
@@ -89,7 +91,10 @@ export function CanvasBoard({ children }: { children: React.ReactNode }) {
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     // Middle-button drag pans from anywhere (like Figma); left-drag pans only on the background.
-    const onBackground = e.target === e.currentTarget || !!(e.target as HTMLElement).dataset.canvasLayer;
+    const target = e.target as HTMLElement;
+    // Inside a group laid out on the canvas (Song Lab), anything that isn't a control pans too.
+    const onPannable = !!target.closest('[data-canvas-pan]') && !target.closest(PAN_EXCLUDE);
+    const onBackground = e.target === e.currentTarget || !!target.dataset.canvasLayer || onPannable;
     if (!(e.button === 1 || (e.button === 0 && onBackground))) return;
     if (e.button === 1) e.preventDefault(); // no autoscroll cursor
     e.currentTarget.setPointerCapture(e.pointerId);

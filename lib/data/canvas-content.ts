@@ -107,7 +107,7 @@ export const SONG_CARD_COPY = {
   remix: 'Remix',
   remixSoon: 'Remix is coming soon! You’ll be able to change your song and compare.',
   openUp: 'Open it up',
-  openUpSoon: 'Coming soon: open up your song to see how the AI made it, layer by layer.',
+  openUpTooltip: 'Open it up: see how a song like this gets made',
   skippedLyrics: 'Your own words',
 } as const;
 

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song Flowchart Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for a parent and child: plain words, real terms, every card something to do
+   IDEA a two-lane studio wall: making your song below, how the models learned above
+   PICTURE the flowchart; every card holds a small live picture and one main action
+   COLOUR white making lane with tomato orange; chalkboard green learning lane; butter yellow for what travels on arrows
+   TYPE Fredoka titles, Inter text
+   LAYOUT header with play and lane toggle; the board scrolls sideways on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141216);--ink:light-dark(#1b1a1f,#f3efe9);--muted:light-dark(#5d5862,#b4adb0);--brand:light-dark(#ff5a36,#ff6b4a);--soft:light-dark(#fff3ee,#211a1b);--panel:light-dark(#ffffff,#1c1719);--line:light-dark(#e8dcd6,#3a2f30);--chalk:light-dark(#1f5c4a,#163f34);--card2:light-dark(#f2f8f5,#1b2a25);--ink2:light-dark(#123c30,#d7efe5);--green:#2b8a6c;--red:#d9534f;--butter:#ffd84d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}
+.top{padding:24px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.top p{margin:6px 0 0;color:var(--muted);max-width:640px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid currentColor;background:transparent;color:inherit;font:600 15px Inter,sans-serif;cursor:pointer}
+.btn.main{background:var(--brand);border-color:var(--brand);color:#1b1a1f}
+.lrn .btn.main{background:var(--green);border-color:var(--green);color:#fff}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.status{margin:0 max(4vw,16px) 8px;min-height:28px;font:600 17px Fredoka,sans-serif;color:var(--brand)}
+.scroll{overflow-x:auto;padding:0 max(4vw,16px) 28px}
+.inner{position:relative;display:grid;column-gap:96px;grid-template-columns:340px repeat(5,310px);grid-template-rows:auto auto 72px auto auto 70px;width:max-content}
+.band{grid-column:1/-1;border-radius:22px;margin:0 -24px}
+.band.learn{grid-row:1/3;background:var(--chalk)}
+.band.make{grid-row:4/6;background:var(--soft)}
+.lanehead{grid-column:1/3;z-index:1;padding:16px 0 10px}
+.lanehead h2{font-size:22px}.lanehead p{margin:2px 0 0;font-size:14px}
+.learnhead{grid-row:1;color:#eaf6f0}.learnhead p{color:#bfe0d2}
+.makehead{grid-row:4}.makehead p{color:var(--muted)}
+.collapsed .band.learn{grid-row:1/2}.collapsed .lrn{display:none}
+.cell{z-index:1;display:flex;flex-direction:column;gap:14px;align-self:start;padding-bottom:20px}
+.lrn{padding-top:30px}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08);transition:box-shadow .2s,border-color .2s}
+.lrn .card{background:var(--card2);border-color:transparent;color:var(--ink2)}
+.card.active{border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent)}
+.k{font-size:13px;font-weight:600;color:var(--brand);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.lrn .k{color:var(--green)}
+.badge{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:999px;background:var(--green);color:#fff;white-space:nowrap}
+.card h3{font-size:20px;margin:3px 0 4px}
+.say{font-size:15px;margin:0 0 10px}
+.lrn .say{color:color-mix(in srgb,var(--ink2) 85%,transparent)}
+.fig{position:relative;height:110px;border-radius:12px;background:var(--soft);overflow:hidden;margin-bottom:8px}
+.lrn .fig{background:color-mix(in srgb,var(--ink2) 8%,transparent)}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px}
+.more{background:none;border:0;color:inherit;font:600 13px Inter,sans-serif;cursor:pointer;padding:6px 0;min-height:32px}
+.extra{display:none;font-size:14px;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+.open .extra{display:block}
+.extra p{margin:0 0 8px}
+.simp{color:var(--muted);font-size:13px}
+.lrn .simp{color:color-mix(in srgb,var(--ink2) 70%,transparent)}
+.lock{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.lockbtn{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 13px Inter,sans-serif;min-height:34px;padding:0 10px;cursor:pointer}
+.lockicon{width:14px;height:14px;flex:none}
+/* songs */
+.songs{display:grid;gap:10px}
+.song{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px;background:var(--bg);border-radius:12px;padding:8px;color:var(--ink)}
+.cover{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden;border:0;padding:0;cursor:pointer}
+.cover svg{display:block;width:100%;height:100%}
+.cover .pl{position:absolute;right:4px;bottom:4px;width:26px;height:26px;border-radius:50%;background:#1b1a1f;color:#fff;display:grid;place-items:center;font-size:11px}
+.song b{font:600 16px Fredoka,sans-serif;display:block}
+.song small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35}
+.song .ly{font-size:13.5px;line-height:1.35;margin-top:4px}
+.song .ly span.on{background:var(--butter);color:#1b1a1f;border-radius:4px}
+/* prompt */
+textarea{width:100%;min-height:84px;font:16px/1.4 Inter,sans-serif;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;resize:vertical}
+.exs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.exs button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 13px Inter,sans-serif;min-height:34px;padding:0 10px;cursor:pointer}
+.noticed{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px}
+.noticed b{font-weight:600}
+/* lyrics */
+.lyric{font:500 18px/1.45 Fredoka,sans-serif;margin:0 0 8px;min-height:2.9em}
+.lyric .w{background:color-mix(in srgb,var(--brand) 22%,transparent);border-radius:5px;padding:0 3px}
+.lyric .on{background:var(--brand);color:#1b1a1f}
+.lyric .gap{display:inline-block;min-width:2.4em;border-bottom:3px dashed var(--brand)}
+.pick{display:grid;grid-template-columns:minmax(5.6em,max-content) minmax(0,1fr) 3.2em;gap:8px;align-items:center;width:100%;min-height:34px;border:0;background:transparent;color:inherit;font:600 15px Inter,sans-serif;cursor:pointer;text-align:left;padding:0;border-radius:8px}
+.pick>span:first-child{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.dotset{display:inline-flex;gap:4px;flex-wrap:nowrap}
+.track{position:relative;height:16px;background:var(--soft);border-radius:999px;overflow:hidden}
+.lrn .track{background:color-mix(in srgb,var(--ink2) 10%,transparent)}
+.fill,.ghost{position:absolute;left:0;top:0;bottom:0;border-radius:999px;transition:width .4s}
+.fill{background:var(--brand)}
+.lrn .fill{background:var(--green)}
+.ghost{background:transparent;border:2px dashed color-mix(in srgb,var(--ink2) 55%,transparent)}
+.pct{text-align:right;font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* trainer */
+.qline{font:500 18px/1.5 Fredoka,sans-serif;margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.qline .blank{display:inline-flex;align-items:center;justify-content:center;min-width:3.2em;min-height:1.6em;border-bottom:3px dashed var(--green);padding:0 4px}
+.qline .blank.ok{background:var(--green);color:#fff;border-radius:6px;border:0}
+.qline .blank.no{background:var(--red);color:#fff;border-radius:6px;border:0}
+.tag{font:600 11.5px Inter,sans-serif;padding:1px 6px;border-radius:999px;margin-left:4px;white-space:nowrap}
+.tag.g{background:color-mix(in srgb,var(--ink2) 14%,transparent)}
+.tag.r{background:var(--green);color:#fff}
+.verdict{font:600 16px/1.35 Fredoka,sans-serif;border-radius:10px;padding:8px 10px;margin:8px 0}
+.verdict.ok{background:color-mix(in srgb,var(--green) 18%,transparent)}
+.verdict.no{background:color-mix(in srgb,var(--red) 16%,transparent)}
+.verdict.wait{background:color-mix(in srgb,var(--ink2) 8%,transparent);font:500 15px Inter,sans-serif}
+.verdict small{display:block;font:400 13.5px Inter,sans-serif;margin-top:2px}
+.dots{display:flex;gap:4px;align-items:center;font-size:13.5px;flex-wrap:wrap;margin:6px 0}
+.dots i{width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font:700 10px Inter,sans-serif;font-style:normal;color:#fff;background:color-mix(in srgb,var(--ink2) 15%,transparent)}
+.dots i.ok{background:var(--green)}.dots i.no{background:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin:6px 0 8px}
+.tile{border:1px solid var(--line);border-radius:5px;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:2px 0;cursor:pointer;color:inherit;min-height:56px;font:600 11px/1 ui-monospace,Menlo,monospace}
+.lrn .tile{border-color:color-mix(in srgb,var(--ink2) 20%,transparent)}
+.tile svg{width:100%;height:34px;display:block}
+.tile.hl{outline:2px solid var(--brand)}
+.slot{border:1px dashed var(--line);border-radius:5px;min-height:56px}
+.mini{display:inline-flex;flex-direction:column;align-items:center;width:34px;border:1px solid color-mix(in srgb,var(--ink2) 25%,transparent);border-radius:5px;background:var(--bg);font:600 10.5px/1 ui-monospace,Menlo,monospace;padding:2px 0;color:var(--ink)}
+.mini svg{width:30px;height:24px}
+.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;margin-bottom:8px}
+.spec b{font-weight:600;opacity:.7}
+.from{font-size:12px;font-weight:600;padding:1px 6px;border-radius:999px;margin-left:4px;white-space:nowrap}
+.from.you{background:var(--brand);color:#1b1a1f}.from.ai{border:1px dashed var(--muted);color:var(--muted)}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.ctl output{font-weight:400;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;height:36px;accent-color:var(--brand);margin:0}
+.lrn input[type=range]{accent-color:var(--green)}
+.match{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;font-weight:600;margin:6px 0}
+.match .t{height:14px;border-radius:999px;background:color-mix(in srgb,var(--ink2) 12%,transparent);overflow:hidden}
+.match .t i{display:block;height:100%;border-radius:999px;background:var(--green);transition:width .35s}
+.match output{text-align:right}
+.steps{display:flex;flex-wrap:wrap;gap:4px;font-size:12.5px;font-weight:600;margin:2px 0 8px}
+.steps span{padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink2) 10%,transparent)}
+.steps span.now{background:var(--green);color:#fff}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center;font-size:12.5px;font-weight:600}
+.trio .fig{height:78px;margin-bottom:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;margin:4px 0}
+.legend b{display:inline-block;width:16px;height:6px;border-radius:2px;vertical-align:middle;margin-right:4px}
+/* wires */
+.chip-on{position:absolute;z-index:3;transform:translate(-50%,-100%);background:var(--butter);color:#1b1a1f;font:600 13px Inter,sans-serif;padding:5px 10px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.12);transition:transform .25s}
+.chip-on.pop{transform:translate(-50%,-100%) scale(1.18)}
+.lockedlbl{position:absolute;z-index:3;transform:translate(8px,-50%);font:600 12px Inter,sans-serif;color:var(--green);white-space:nowrap;background:var(--bg);padding:1px 6px;border-radius:6px}
+.routelbl{position:absolute;z-index:3;transform:translate(-50%,0);font:600 13px Inter,sans-serif;color:var(--muted);white-space:nowrap}
+svg.wires{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
+footer{padding:0 max(4vw,16px) 32px;font-size:14px;color:var(--muted);max-width:900px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div>
+  <h1>How a song gets made</h1>
+  <p>Bottom: what happens every time you make a song. Top: how each model learned, long before. Every card is something to try. Turn your sound on.</p>
+ </div>
+ <div class="row"><button class="btn main" type="button" id="play">Watch a song get made</button><button class="btn" type="button" id="toggle" aria-expanded="true">Hide how they learned</button></div>
+</header>
+<div class="status" id="status" aria-live="polite"></div>
+<div class="scroll"><div class="inner" id="inner">
+ <div class="band learn"></div>
+ <div class="lanehead learnhead"><h2>How the models learned</h2><p>Before any song. Trial and error on lots of examples.</p></div>
+ <div class="band make"></div>
+ <div class="lanehead makehead"><h2>Making your song</h2><p>Every time, in seconds. What the models learned stays fixed.</p></div>
+ <svg class="wires" id="wires" aria-hidden="true"></svg>
+
+ <!-- LEARNING LANE -->
+ <div class="cell lrn" style="grid-column:1;grid-row:2">
+  <div class="card" id="c-examples"><div class="k">Training data</div><h3>Example songs</h3><p class="say">The models learned from songs like these: the music, a description, and the lyrics.</p>
+   <div class="songs" id="songs"></div>
+   <div class="foot"><span class="simp">Made-up examples. Real models learn from very large collections.</span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p>The models only know music like their examples. Sounds they never heard (a dog bark, a car horn) they handle badly.</p></div></div>
+ </div>
+ <div class="cell lrn" style="grid-column:2;grid-row:2">
+  <div class="card" id="c-lyricsL"><div class="k">Language model<span class="badge">trained separately</span></div><h3>Learning to guess words</h3><p class="say">Hide a word from a real lyric. The model guesses. Then it checks the real word and adjusts.</p>
+   <div id="trW"></div>
+   <div class="foot"><span class="simp">Real models: billions of tries.</span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p>Every check nudges its guesses: the real word gets a bit more likely next time, the others a bit less.</p><p class="simp">Simplified: this toy only looks at the word right before the blank. Real models read the whole line.</p></div></div>
+ </div>
+ <div class="cell lrn" style="grid-column:3;grid-row:2">
+  <div class="card" id="c-codesL"><div class="k">Audio codes<span class="badge">learned 2nd</span></div><h3>Turning songs into codes</h3><p class="say">Cut a song into fifth-of-a-second slices. Slices that sound alike get the same code number.</p>
+   <div class="tiles" id="slices"></div>
+   <div class="row"><button class="btn sm main" type="button" id="toCodes">Give each slice a code</button><button class="btn sm" type="button" id="codesReset">Undo</button></div>
+   <div class="foot"><span class="simp" id="codesMsg">Tap a slice to hear it.</span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p>The real model has about 64,000 different codes. Nobody chose what they mean: the computer worked them out while learning.</p><p class="simp">Simplified: these codes only track pitch and whether a note starts. Real codes also carry rhythm and some sound colour.</p></div></div>
+  <div class="card" id="c-plannerL"><div class="k">Language model<span class="badge">learned 3rd</span></div><h3>Learning to guess codes</h3><p class="say">The same practice as words, with songs written as codes. Hide a code, guess, check, adjust.</p>
+   <div id="trC"></div>
+   <div class="foot"><span class="simp">Real models: millions of songs.</span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p class="simp">Simplified: this toy only looks at the code right before the blank.</p></div></div>
+ </div>
+ <div class="cell lrn" style="grid-column:4;grid-row:2">
+  <div class="card" id="c-diffL"><div class="k">Diffusion model<span class="badge">learned 3rd</span></div><h3>Learning to clean up noise</h3><p class="say">Take a real song's grid. Add noise. The model tries to clean it. Compare with the real one: red squares are its mistakes.</p>
+   <div class="steps" id="dSteps"><span>1 Real</span><span>2 Add noise</span><span>3 It cleans</span><span>4 Compare</span><span>5 Adjust</span></div>
+   <div class="trio"><div><div class="fig"><canvas id="cvD1" aria-label="Real grid"></canvas></div>Real</div><div><div class="fig"><canvas id="cvD2" aria-label="With noise added"></canvas></div>Noise added</div><div><div class="fig"><canvas id="cvD3" aria-label="Its cleanup, mistakes outlined in red"></canvas></div>Its cleanup</div></div>
+   <div class="ctl"><label for="dNoise">Noise to add</label><input type="range" id="dNoise" min="0.2" max="1" step="0.1" value="0.6"><output id="dNoiseO"></output></div>
+   <div class="match"><span>Matches the real one</span><span class="t"><i id="dM"></i></span><output id="dMO"></output></div>
+   <div class="row"><button class="btn sm main" type="button" id="d1">Practise once</button><button class="btn sm" type="button" id="d100">Practise ×100</button><button class="btn sm" type="button" id="d0">Reset</button></div>
+   <div class="foot"><span class="simp" id="dN"></span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p>It practises with every amount of noise, from a sprinkle to pure static. That's how it can later start from pure static and still make a song.</p><p class="simp">Simplified: real training takes millions of tries over weeks.</p></div></div>
+ </div>
+ <div class="cell lrn" style="grid-column:5;grid-row:2">
+  <div class="card" id="c-autoL"><div class="k">Autoencoder<span class="badge">learned 1st</span></div><h3>Learning to compress sound</h3><p class="say">Squeeze a song into a small grid, unpack it, and compare the copy with the original. Red shows where they differ.</p>
+   <div class="fig"><canvas id="cvA" aria-label="Original sound in grey, its unpacked copy in green, differences in red"></canvas></div>
+   <div class="legend"><span><b style="background:#8a8a8a"></b>Original</span><span><b style="background:#2b8a6c"></b>Its copy</span><span><b style="background:#d9534f;opacity:.5"></b>Difference</span></div>
+   <div class="match"><span>Copy matches</span><span class="t"><i id="aM"></i></span><output id="aMO"></output></div>
+   <div class="row"><button class="btn sm main" type="button" id="a1">Practise once</button><button class="btn sm" type="button" id="a100">Practise ×100</button><button class="btn sm" type="button" id="a0">Reset</button></div>
+   <div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="aHearO">Hear original</button><button class="btn sm" type="button" id="aHearC">Hear its copy</button><button class="btn sm" type="button" id="aBark" aria-pressed="false">Try a dog bark</button></div>
+   <div class="foot"><span class="simp" id="aN"></span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p>It has two halves. The encoder squeezes; the decoder unpacks. Only the decoder is used when making your song.</p><p class="simp">Simplified: real training takes millions of tiny adjustments.</p></div></div>
+ </div>
+
+ <!-- MAKING LANE -->
+ <div class="cell mk" style="grid-column:1;grid-row:5">
+  <div class="card" id="c-idea"><div class="k">You</div><h3>Your prompt</h3><p class="say">Describe the song you want.</p>
+   <label for="prompt" class="simp">Prompt</label><textarea id="prompt">a happy song about my dog</textarea>
+   <div class="exs" id="exs"></div>
+   <div class="noticed" id="noticed" aria-live="polite"></div>
+   <div class="foot"><span class="simp">Changes every card to the right.</span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p class="simp">Simplified: this toy only spots a few words (topics like dog, ocean or party; speed; mood; instruments). A real model reads any wording.</p></div></div>
+ </div>
+ <div class="cell mk" style="grid-column:2;grid-row:5">
+  <div class="card" id="c-lyrics"><div class="k">Language model</div><h3>Lyrics model</h3><p class="say">Writes the words one at a time. The bars are its guesses for the next word.</p>
+   <div class="lyric" id="lyric"></div><div id="bars"></div>
+   <div class="ctl"><label for="temp">Surprise</label><input type="range" id="temp" min="0.3" max="2.5" step="0.1" value="1"><output id="tempO"></output></div>
+   <div class="row"><button class="btn sm main" type="button" id="w1">Let it pick</button><button class="btn sm" type="button" id="wAll">Write the rest</button><button class="btn sm" type="button" id="w0">Start over</button></div>
+   <div class="foot"><span class="lock" data-go="c-lyricsL"></span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p>It doesn't always take the top guess. It rolls a weighted die, so the same prompt gives different words each time.</p><p class="simp">Simplified: this model only looks at the last word. Real ones read everything so far.</p></div></div>
+ </div>
+ <div class="cell mk" style="grid-column:3;grid-row:5">
+  <div class="card" id="c-planner"><div class="k">Language model</div><h3>Planner</h3><p class="say">First fills in the settings: yours if you gave them, guesses if not. Then writes the tune as codes, one at a time.</p>
+   <div class="spec" id="spec"></div>
+   <div class="tiles" id="codes"></div>
+   <div class="row"><button class="btn sm main" type="button" id="pWrite">Write the tune</button><button class="btn sm" type="button" id="pHear">Hear the tune</button><button class="btn sm" type="button" id="pAgain">Guess again</button></div>
+   <div class="foot"><span class="lock" data-go="c-plannerL"></span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p class="simp">Simplified: codes can't be played directly. "Hear the tune" plays the bare melody they stand for.</p></div></div>
+ </div>
+ <div class="cell mk" style="grid-column:4;grid-row:5">
+  <div class="card" id="c-diff"><div class="k">Diffusion model</div><h3>Diffusion model</h3><p class="say">Starts from static and cleans it up in 8 rounds, following the codes and the lyrics. Each round, the tune gets clearer.</p>
+   <div class="fig"><canvas id="cvG" aria-label="The grid going from static to clean"></canvas></div>
+   <div class="ctl"><label for="clean">Round</label><input type="range" id="clean" min="0" max="8" step="1" value="8"><output id="cleanO"></output></div>
+   <div class="row"><button class="btn sm main" type="button" id="gRun">Listen as it cleans</button><button class="btn sm" type="button" id="gHear">Hear this round</button><button class="btn sm" type="button" id="gDice">New dice roll</button></div>
+   <div class="foot"><span class="lock" data-go="c-diffL"></span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p>Early rounds: mostly static, with a wobbly, blurry hint of the tune. Middle rounds: the tune, muffled and a bit off. Last round: clean.</p><p>It doesn't make sound yet. It makes a grid: a squished description of sound (the real one is 64 numbers per frame, 25 frames a second).</p><p class="simp">Simplified: the in-between sounds here are made by blurring and adding noise to the finished song. Real half-cleaned rounds sound different.</p></div></div>
+ </div>
+ <div class="cell mk" style="grid-column:5;grid-row:5">
+  <div class="card" id="c-dec"><div class="k">Autoencoder, second half</div><h3>Decoder</h3><p class="say">Unpacks the grid into sound: thousands of numbers a second, telling the speaker how to move.</p>
+   <div class="fig"><canvas id="cvW" aria-label="Waveform of the song"></canvas></div>
+   <div class="ctl"><label for="zoom">Zoom in</label><input type="range" id="zoom" min="0" max="100" step="1" value="0"><output id="zoomO"></output></div>
+   <div class="simp" id="nums" style="font-family:ui-monospace,Menlo,monospace;min-height:2.6em"></div>
+   <div class="row"><button class="btn sm main" type="button" id="decOn">Play decoded</button><button class="btn sm" type="button" id="decOff">Play the grid without decoding</button></div>
+   <div class="foot"><span class="lock" data-go="c-autoL"></span><button class="more" type="button" aria-expanded="false">More ▾</button></div>
+   <div class="extra"><p>Without the decoder, the grid's numbers are just a buzz. Only the decoder knows how to read them.</p></div></div>
+ </div>
+ <div class="cell mk" style="grid-column:6;grid-row:5">
+  <div class="card" id="c-song"><div class="k">Result</div><h3>Your song</h3><p class="say">Everything to the left, put together.</p>
+   <div class="lyric" id="kara"></div>
+   <div class="fig" style="height:16px;border-radius:999px"><canvas id="cvP" aria-label="Playback progress"></canvas></div>
+   <div class="row"><button class="btn main" type="button" id="songPlay">Play your song</button></div>
+   <div class="foot"><span class="simp">Change your prompt and play again.</span></div></div>
+ </div>
+</div></div>
+<footer>Draft. The structure follows ACE-Step 1.5, an open-source music model with a published design: a planner (language model), a diffusion model and an autoencoder. The lyrics model is a separate language model. Every toy here is a simplified version; each card's "More" says how.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rngOf=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const sr=22050,RM=matchMedia('(prefers-reduced-motion: reduce)');let actx=null,src=null,playToken=0;
+function play(d){playToken++;try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();if(src){try{src.stop()}catch(e){}}const b=actx.createBuffer(1,d.length,sr);b.getChannelData(0).set(d);src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start()}catch(e){}return playToken}
+function prep(cv){const d=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*d;cv.height=H*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);return{x,W,H}}
+function probe(n){const p=document.createElement('span');p.style.color=`var(${n})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c}
+const LOCK='<svg class="lockicon" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="6" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M4.5 6V4.5a2.5 2.5 0 0 1 5 0V6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+$$('.lock').forEach(l=>l.innerHTML=`${LOCK}<button type="button" class="lockbtn" data-go="${l.dataset.go}">How it learned</button>`);
+$$('.more').forEach(b=>b.addEventListener('click',()=>{const c=b.closest('.card'),o=!c.classList.contains('open');c.classList.toggle('open',o);b.setAttribute('aria-expanded',o);b.textContent=o?'Less ▴':'More ▾';requestAnimationFrame(wires)}));
+
+/* ---------- Synth ---------- */
+const MAJ=[0,2,4,5,7,9,11],MIN=[0,2,3,5,7,8,10];
+const WAVES={bare:p=>Math.sin(p),piano:p=>Math.sin(p)+.3*Math.sin(2*p)+.15*Math.sin(3*p),synth:p=>{let s=0;for(let k=1;k<6;k++)s+=Math.sin(k*p)/k;return s*.7},guitar:p=>{const x=(p/(2*Math.PI))%1;return x<.5?4*x-1:3-4*x}};
+const DECAY={bare:1.5,piano:2.2,synth:1,guitar:4};
+function synth(o){const len=Math.floor((o.len+.5)*sr),out=new Float32Array(len),sc=o.key==='minor'?MIN:MAJ,W=WAVES[o.inst],dec=DECAY[o.inst],dr=rngOf((o.seed||1)*53+7);
+ for(const n of o.notes){const det=o.detune?(dr()-.5)*2*o.detune:0,f=o.base*2**((sc[((n.deg%7)+7)%7]+12*Math.floor(n.deg/7)+det)/12),st=Math.floor(n.start*sr),dur=Math.floor((n.dur+.12)*sr);
+  for(let k=0;k<dur&&st+k<len;k++){const t=k/sr;out[st+k]+=.5*Math.min(1,t*200)*Math.exp(-dec*t)*Math.min(1,(dur-k)/(.03*sr))*W(2*Math.PI*f*t)}}
+ if(o.bass){const beat=60/o.tempo;for(let t0=0;t0<o.len;t0+=beat*2){const st=Math.floor(t0*sr),dur=Math.floor(beat*2*sr);for(let k=0;k<dur&&st+k<len;k++){const t=k/sr;out[st+k]+=.18*Math.min(1,t*50)*Math.exp(-1.4*t)*Math.sin(2*Math.PI*o.base/4*t)}}}
+ let res=out;if(o.blur>1){const w=o.blur;res=new Float32Array(len);let acc=0;for(let k=0;k<len;k++){acc+=out[k];if(k>=w)acc-=out[k-w];res[k]=acc/Math.min(k+1,w)}}
+ let pk=0;for(const v of res)pk=Math.max(pk,Math.abs(v));const g=pk?.8/pk:1,mel=o.mel??1,nz=o.noise||0,r=rngOf((o.seed||1)*31+5);
+ for(let k=0;k<len;k++)res[k]=res[k]*g*mel+nz*.55*(r()*2-1);let p2=0;for(const v of res)p2=Math.max(p2,Math.abs(v));if(p2>.95)for(let k=0;k<len;k++)res[k]*=.95/p2;return res}
+
+/* ---------- Learning lane: example songs ---------- */
+const SONGS=[
+ {t:'Summer Road',d:'Upbeat folk pop · acoustic guitar · warm female vocals',ly:['Running down the summer road','Wind is singing as we go'],tempo:118,inst:'guitar',key:'major',base:523.25,mel:[0,2,4,4,5,4,2,0,2,4,7,4,2,1,0,0],bg:'#ffb347',art:'sun'},
+ {t:'Little Stars',d:'Calm piano lullaby · soft vocals',ly:['Close your eyes, the stars are near','Hush now, little one, I\'m here'],tempo:70,inst:'piano',key:'major',base:392,mel:[4,2,0,2,4,4,4,2,2,2,4,7,7,4,2,0],bg:'#2d3a6b',art:'moon'},
+ {t:'Jump Around',d:'Energetic dance pop · synths · hand claps',ly:['Turn it up and jump around','Feel the beat across the town'],tempo:128,inst:'synth',key:'major',base:523.25,mel:[0,0,7,7,5,4,5,7,0,0,7,9,7,5,4,0],bg:'#ff5a8a',art:'bars'},
+ {t:'Rainy Window',d:'Slow ballad · piano and strings · minor key',ly:['The window fogs, the evening falls','I hear the rain on empty halls'],tempo:72,inst:'piano',key:'minor',base:392,mel:[4,3,2,0,2,4,2,1,0,1,2,4,5,4,2,0],bg:'#5f7b8c',art:'rain'}];
+const ART={sun:'<rect width="72" height="72" fill="#ffb347"/><circle cx="52" cy="22" r="11" fill="#fff3c4"/><path d="M0 72L28 40L72 72Z" fill="#c4572a"/><path d="M30 72L36 44L42 72Z" fill="#fff3c4"/>',
+ moon:'<rect width="72" height="72" fill="#2d3a6b"/><circle cx="46" cy="28" r="14" fill="#fff3c4"/><circle cx="52" cy="23" r="12" fill="#2d3a6b"/><circle cx="16" cy="18" r="2" fill="#fff"/><circle cx="24" cy="44" r="1.6" fill="#fff"/><circle cx="58" cy="54" r="2" fill="#fff"/><circle cx="12" cy="58" r="1.4" fill="#fff"/>',
+ bars:'<rect width="72" height="72" fill="#ff5a8a"/>'+[10,30,20,44,26,38].map((h,i)=>`<rect x="${6+i*11}" y="${66-h}" width="8" height="${h}" rx="2" fill="#1b1a1f"/>`).join(''),
+ rain:'<rect width="72" height="72" fill="#5f7b8c"/><path d="M8 30q8-14 20-6q10-12 24 0q12 0 12 10H8z" fill="#d6e2e8"/>'+[14,26,38,50,20,44].map((x,i)=>`<path d="M${x} ${44+(i%2)*8}l-4 10" stroke="#d6e2e8" stroke-width="2.5" stroke-linecap="round"/>`).join('')};
+const songNotes=s=>{const beat=60/s.tempo/2;return s.mel.map((d,i)=>({start:i*beat,dur:beat,deg:d}))};
+const songAudio=s=>synth({notes:songNotes(s),len:16*60/s.tempo/2,tempo:s.tempo,inst:s.inst,key:s.key,base:s.base,bass:true});
+let songPlaying=-1;
+function drawSongs(hl=-1,line=-1){$('#songs').innerHTML=SONGS.map((s,i)=>`<div class="song"><button type="button" class="cover" data-i="${i}" aria-label="${songPlaying===i?'Stop':'Play'} ${esc(s.t)}"><svg viewBox="0 0 72 72" aria-hidden="true">${ART[s.art]}</svg><span class="pl" aria-hidden="true">${songPlaying===i?'■':'▶'}</span></button><div><b>${esc(s.t)}</b><small>${esc(s.d)}</small><div class="ly">${s.ly.map((l,j)=>`<span class="${i===hl&&j===line?'on':''}">${esc(l)}</span>`).join('<br>')}</div></div></div>`).join('')}
+$('#songs').addEventListener('click',e=>{const b=e.target.closest('.cover');if(!b)return;const i=+b.dataset.i;if(songPlaying===i){play(new Float32Array(10));songPlaying=-1;drawSongs();return}
+ const s=SONGS[i],tok=play(songAudio(s)),dur=16*60/s.tempo/2,t0=performance.now();songPlaying=i;
+ const tick=()=>{if(tok!==playToken){songPlaying=-1;drawSongs();return}const t=(performance.now()-t0)/1000;if(t>dur){songPlaying=-1;drawSongs();return}drawSongs(i,t<dur/2?0:1);requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+
+/* ---------- Trainer (words and codes) ---------- */
+function trainer(box,lines,show,unit){const vocab=[...new Set(lines.flat())];let counts={},tries=0,hist=[],item=null,phase='ask',before=null,seed=11;
+ const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647};
+ const pf=ctx=>{const c=counts[ctx]||{},tot=vocab.reduce((a,w)=>a+(c[w]||0)+.25,0);return Object.fromEntries(vocab.map(w=>[w,((c[w]||0)+.25)/tot]))};
+ const top=p=>Object.entries(p).sort((a,b)=>b[1]-a[1]);
+ function newItem(){const L=lines[Math.floor(rnd()*lines.length)],pos=1+Math.floor(rnd()*(L.length-1));item={L,pos,ctx:L[pos-1],truth:L[pos]};phase='ask';before=pf(item.ctx)}
+ function check(){const guess=top(before)[0][0],right=guess===item.truth;(counts[item.ctx]=counts[item.ctx]||{})[item.truth]=(counts[item.ctx][item.truth]||0)+1;tries++;hist.push(right);if(hist.length>10)hist.shift();item.guess=guess;item.right=right;phase='result'}
+ function draw(){const after=phase==='result'?pf(item.ctx):before,list=top(before).slice(0,4).map(([w])=>w);if(phase==='result'&&!list.includes(item.truth))list[3]=item.truth;
+  const guess=top(before)[0][0],L=item.L;
+  const line=L.slice(0,item.pos).map(w=>`<span>${show(w)}</span>`).join('')+`<span class="blank ${phase==='result'?(item.right?'ok':'no'):''}">${phase==='result'?show(item.truth):'?'}</span>`;
+  const bars=list.map(w=>`<div class="pick" style="cursor:default"><span>${show(w)}${w===guess?'<span class="tag g">its guess</span>':''}${phase==='result'&&w===item.truth?'<span class="tag r">real</span>':''}</span><span class="track">${phase==='result'?`<span class="ghost" style="width:${(before[w]*100).toFixed(1)}%"></span>`:''}<span class="fill" style="width:${(after[w]*100).toFixed(1)}%"></span></span><span class="pct">${Math.round(after[w]*100)}%</span></div>`).join('');
+  const tie=Math.abs(top(before)[0][1]-top(before)[1][1])<1e-9;const v=phase==='ask'?`<div class="verdict wait">${tie?`It hasn't learned anything about this yet, so all its guesses are equal. It just picks one: <b>${show(guess)}</b>.`:`Its guess is the longest bar: <b>${show(guess)}</b>.`} Press <b>Check</b> to see the real ${unit}.</div>`:
+   item.right?`<div class="verdict ok">✓ Right! It guessed ${show(item.guess)}.<small>Its guess gets a little stronger: ${Math.round(before[item.truth]*100)}% → ${Math.round(after[item.truth]*100)}%. The dashed outline shows the old bar.</small></div>`:
+   `<div class="verdict no">✗ Wrong. It guessed ${show(item.guess)}, but the real ${unit} is ${show(item.truth)}.<small>So it adjusts: ${show(item.truth)} goes up from ${Math.round(before[item.truth]*100)}% to ${Math.round(after[item.truth]*100)}%. The dashed outline shows the old bar.</small></div>`;
+  const dots=Array.from({length:10},(_,i)=>{const h=hist[i];return h===undefined?'<i></i>':`<i class="${h?'ok':'no'}">${h?'✓':'✗'}</i>`}).join('');
+  box.innerHTML=`<div class="qline" aria-label="Lyric line with a hidden ${unit}">${line}</div>${bars}${v}
+  <div class="dots"><span style="margin-right:4px">Last 10 tries:</span><span class="dotset">${dots}</span><span style="margin-left:4px">${hist.filter(Boolean).length} of ${hist.length} right</span></div>
+  <div class="row"><button class="btn sm main" type="button" data-a="go">${phase==='ask'?'Check':'Next try'}</button><button class="btn sm" type="button" data-a="20">Practise ×20</button><button class="btn sm" type="button" data-a="0">Reset</button></div>
+  <div class="simp" style="margin-top:6px">${tries} tries so far.</div>`;requestAnimationFrame(wires)}
+ box.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='go'){if(phase==='ask')check();else newItem()}else if(a==='20'){if(phase==='result')newItem();for(let i=0;i<20;i++){check();newItem()}check()}else{counts={};tries=0;hist=[];seed=11;newItem()}draw()});
+ newItem();draw()}
+const LINESW=['my dog runs in the park','my best friend is my dog','the waves roll in the sea','the fish swim in the sea','happy birthday to you','we dance all night','we sing all day','my dog loves the ball','the moon shines on the sea','let\'s dance all night'].map(s=>s.split(' '));
+trainer($('#trW'),LINESW,w=>esc(w),'word');
+
+/* Codes */
+const codeId=c=>c.a==='rest'?40961:((c.deg*3+(c.a==='hit'?0:1))*7919+3301)%64000;
+function codeSVG(c,h=34){if(c.a==='rest')return`<svg viewBox="0 0 20 ${h}" aria-hidden="true"><path d="M2 ${h/2}h16" stroke="currentColor" stroke-dasharray="2 3" opacity=".5"/></svg>`;const y=h-5-Math.max(0,Math.min(11,c.deg))*(h-10)/11;
+ return`<svg viewBox="0 0 20 ${h}" aria-hidden="true"><path d="M${c.a==='hit'?4:0} ${y}H20" stroke="#ff5a36" stroke-width="4"/>${c.a==='hit'?`<circle cx="4" cy="${y}" r="3" fill="currentColor"/>`:''}</svg>`}
+const mini=d=>{const c={a:'hit',deg:d};return`<span class="mini">${codeSVG(c,24)}${String(codeId(c)).slice(0,2)}</span>`};
+trainer($('#trC'),SONGS.map(s=>s.mel.slice(0,8).map(d=>'c'+d)),w=>mini(+w.slice(1)),'code');
+
+let sliceCodes=false,sliceHL=null;const SL=SONGS[0].mel.slice(0,10).flatMap(d=>[{a:'hit',deg:d},{a:'hold',deg:d}]);
+function drawSlices(){$('#slices').innerHTML=SL.map((c,i)=>{const id=codeId(c),hl=sliceHL!==null&&sliceHL===id;
+ const squig=`<svg viewBox="0 0 20 34" aria-hidden="true"><path d="${Array.from({length:11},(_,j)=>`${j?'L':'M'}${j*2} ${17+Math.sin(j*(1+c.deg*.35)+(c.a==='hit'?0:1))*(c.a==='hit'?11:6)}`).join(' ')}" fill="none" stroke="#2b8a6c" stroke-width="1.6"/></svg>`;
+ return`<button type="button" class="tile${hl?' hl':''}" data-i="${i}" aria-label="Slice ${i+1}" style="${sliceCodes?`background:hsl(${(id*37)%360} 70% 88%);color:#1b1a1f`:''}">${squig}<span>${sliceCodes?String(id).slice(0,2):''}</span></button>`}).join('');
+ $('#codesMsg').textContent=sliceCodes?'Same colour = same code. Tap one to find its twins.':'Tap a slice to hear it.'}
+$('#toCodes').addEventListener('click',()=>{sliceCodes=true;drawSlices()});$('#codesReset').addEventListener('click',()=>{sliceCodes=false;sliceHL=null;drawSlices()});
+$('#slices').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const c=SL[+b.dataset.i];play(synth({notes:[{start:0,dur:.22,deg:c.deg}],len:.3,inst:'bare',key:'major',base:523.25}));if(sliceCodes){sliceHL=codeId(c);drawSlices()}});
+
+/* Diffusion practice */
+let dSkill=0,dTries=0,dNoise=.6,dSeed=1;
+const DR=10,DC=24,dReal=(r,c)=>Math.max(0,1-Math.abs(r-[2,4,6,6,4,2,6,8][Math.floor(c/3)])*.5);
+function drawDiff(){const g=probe('--green'),nz=(r,c)=>rngOf(dSeed*7919+r*97+c*13)(),noisy=(r,c)=>(1-dNoise)*dReal(r,c)+dNoise*nz(r,c),
+ q=dSkill*(1-.35*dNoise*(1-dSkill)),guess=(r,c)=>q*dReal(r,c)+(1-q)*(.6*noisy(r,c)+.15);let miss=0;
+ [['#cvD1',dReal],['#cvD2',noisy],['#cvD3',guess]].forEach(([id,f],pi)=>{const{x,W,H}=prep($(id)),cw=W/DC,ch=H/DR;for(let c=0;c<DC;c++)for(let r=0;r<DR;r++){const X=c*cw,Y=H-(r+1)*ch;x.fillStyle=g;x.globalAlpha=Math.min(1,f(r,c));x.fillRect(X+.5,Y+.5,cw-1,ch-1);
+  if(pi===2&&Math.abs(f(r,c)-dReal(r,c))>.3){miss++;x.globalAlpha=1;x.strokeStyle='#d9534f';x.lineWidth=1.5;x.strokeRect(X+1,Y+1,cw-2,ch-2)}}x.globalAlpha=1});
+ const m=1-miss/(DR*DC);$('#dM').style.width=(m*100)+'%';$('#dMO').textContent=Math.round(m*100)+'%';$('#dNoiseO').textContent=Math.round(dNoise*100)+'%';
+ $('#dN').textContent=`${dTries} tries. ${miss} red squares (mistakes).`}
+function dStep(){dSeed++;dSkill=1-(1-dSkill)*.9;dTries++}
+$('#d1').addEventListener('click',()=>{const st=$$('#dSteps span');let i=0;if(RM.matches){dStep();drawDiff();return}st.forEach(s=>s.classList.remove('now'));const iv=setInterval(()=>{st.forEach(s=>s.classList.remove('now'));if(i<5)st[i].classList.add('now');if(i===1)dSeed++;if(i===4){dSkill=1-(1-dSkill)*.9;dTries++}drawDiff();i++;if(i>5){clearInterval(iv);st.forEach(s=>s.classList.remove('now'))}},380)});
+$('#d100').addEventListener('click',()=>{for(let i=0;i<100;i++)dStep();drawDiff()});
+$('#d0').addEventListener('click',()=>{dSkill=0;dTries=0;dSeed=1;drawDiff()});
+$('#dNoise').addEventListener('input',e=>{dNoise=+e.target.value;drawDiff()});
+
+/* Autoencoder practice */
+let aSkill=0,aTries=0,bark=false;
+const orig=x=>bark?(Math.exp(-((x-.3)**2)/.004)*Math.sin(x*190)+.8*Math.exp(-((x-.62)**2)/.003)*Math.sin(x*230))*.9:(.55*Math.sin(2*Math.PI*x*3)+.25*Math.sin(2*Math.PI*x*11)+.12*Math.sin(2*Math.PI*x*23));
+const effSkill=()=>bark?aSkill*.3:aSkill;
+function drawAuto(){const{x,W,H}=prep($('#cvA')),N=240,xs=Array.from({length:N},(_,i)=>i/(N-1)),o=xs.map(orig),s=effSkill(),win=Math.round(24*(1-s))+1,r=rngOf(9);
+ const rc=o.map((_,i)=>{let a=0,n=0;for(let k=-win;k<=win;k++){const j=i+k;if(j>=0&&j<N){a+=o[j];n++}}return a/n*(.4+.6*s)+(r()-.5)*.5*(1-s)});
+ const Y=v=>H/2-v*H*.42,px=i=>i/(N-1)*W;x.fillStyle='rgba(217,83,79,.35)';for(let i=0;i<N-1;i++){x.beginPath();x.moveTo(px(i),Y(o[i]));x.lineTo(px(i+1),Y(o[i+1]));x.lineTo(px(i+1),Y(rc[i+1]));x.lineTo(px(i),Y(rc[i]));x.fill()}
+ const line=(a,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();a.forEach((v,i)=>i?x.lineTo(px(i),Y(v)):x.moveTo(px(i),Y(v)));x.stroke()};line(o,'#8a8a8a',2);line(rc,'#2b8a6c',2.5);
+ const err=o.reduce((a,v,i)=>a+Math.abs(v-rc[i]),0)/N,m=Math.max(0,1-err/.4);$('#aM').style.width=(m*100)+'%';$('#aMO').textContent=Math.round(m*100)+'%';$('#aN').textContent=`${aTries} tries.${bark?' It never practised on barks, so its copy stays poor.':''}`}
+function barkAudio(){const len=Math.floor(1.2*sr),out=new Float32Array(len),r=rngOf(3);for(const st of[.1,.55]){for(let k=0;k<.25*sr;k++){const t=k/sr,env=Math.exp(-t*14)*Math.min(1,t*300);out[Math.floor(st*sr)+k]+=env*(.6*Math.sin(2*Math.PI*(520-600*t)*t)+.5*(r()*2-1))}}return out}
+const aOrig=()=>bark?barkAudio():songAudio(SONGS[0]);
+function aCopy(){const o=aOrig(),s=effSkill(),w=Math.round(60*(1-s))+1,out=new Float32Array(o.length),r=rngOf(5);let acc=0;for(let k=0;k<o.length;k++){acc+=o[k];if(k>=w)acc-=o[k-w];out[k]=acc/Math.min(k+1,w)*(.5+.5*s)+(r()*2-1)*.3*(1-s)}return out}
+$('#a1').addEventListener('click',()=>{aSkill=1-(1-aSkill)*.88;aTries++;drawAuto()});$('#a100').addEventListener('click',()=>{aSkill=Math.min(.995,1-(1-aSkill)*.88**100);aTries+=100;drawAuto()});$('#a0').addEventListener('click',()=>{aSkill=0;aTries=0;drawAuto()});
+$('#aBark').addEventListener('click',e=>{bark=!bark;e.target.setAttribute('aria-pressed',bark);e.target.textContent=bark?'Back to music':'Try a dog bark';drawAuto()});
+$('#aHearO').addEventListener('click',()=>play(aOrig()));$('#aHearC').addEventListener('click',()=>play(aCopy()));
+
+/* ---------- Making lane ---------- */
+const S={toks:[],temp:1,specSeed:1,codes:[],seed:3,round:8,zoom:0,prompt:''};
+const P=s=>s.split(' ').map(x=>{const i=x.lastIndexOf(':');return[x.slice(0,i)==='NL'?'\n':x.slice(0,i),+x.slice(i+1)]});
+const TOPICS={
+ dog:{label:'your dog',re:/\b(dog|dogs|puppy|puppies|pup|pet)\b/,start:'my:3 little:1.5 oh:1.2',tempo:112,moods:['happy','playful'],lm:{my:'dog:3 puppy:1.5 best:1.2',little:'dog:2.5 puppy:2',oh:'my:2.5',dog:'runs:2.5 loves:2 barks:1.5',puppy:'runs:2 barks:2',best:'friend:3',friend:'NL:3',runs:'in:2.2 around:1.6 NL:1',barks:'at:2.5 NL:1',loves:'the:2 to:1.5',at:'the:2.5 me:1.5',in:'the:3',around:'the:3',to:'run:2.5 play:2',run:'NL:2 around:1.5',play:'NL:2 all:1',the:'park:2.6 ball:1.8 sun:1.5',park:'NL:3',sun:'NL:3',ball:'NL:3',me:'NL:3',all:'day:3',day:'NL:3'}},
+ ocean:{label:'the ocean',re:/\b(ocean|sea|beach|waves?|fish|whales?|boat)\b/,start:'the:2.5 waves:1.5 deep:1',tempo:76,moods:['calm','dreamy'],lm:{the:'waves:2.5 sea:2 fish:1.5 moon:1',waves:'roll:2.5 crash:1.8 sing:1',sea:'is:2 sings:1.5',fish:'swim:2.5 dance:1.5',moon:'shines:2.5',roll:'in:2 NL:1.5',crash:'on:2.5 NL:1',sing:'to:2 NL:1.5',sings:'to:2 NL:1.5',swim:'in:2 NL:1.5',dance:'in:2 NL:1.5',shines:'on:2.5',is:'blue:2.5 deep:2',blue:'NL:3',deep:'blue:2 sea:2 NL:1',in:'the:3',on:'the:3',to:'me:2.5 the:1.5',me:'NL:3'}},
+ party:{label:'a birthday party',re:/\b(birthday|party|cake|celebrat\w*)\b/,start:"happy:3 let's:1.8 today:1",tempo:128,moods:['happy','excited'],lm:{happy:'birthday:3.5 day:1',birthday:'to:2.5 cake:1.5 NL:1',to:'you:3',you:'NL:3',"let's":'dance:2.5 sing:2 play:1.5',dance:'all:2 NL:1.5',sing:'out:2 NL:1.5',play:'all:2 NL:1.5',out:'loud:3',loud:'NL:3',all:'night:2 day:2',night:'NL:3',day:'NL:3',today:'is:3',is:'your:2.5 the:1.5',your:'day:3',the:'cake:2 best:2',cake:'NL:2 is:1.5',best:'day:3'}},
+ any:{label:'anything (no topic it knows)',re:/$^/,start:'we:2 the:1.8 i:1.5',tempo:100,moods:['happy','calm'],lm:{we:'sing:2.5 dance:2 play:1.5',i:'love:2.5 sing:1.5',love:'the:2 you:2',the:'sun:2 day:2 song:1.5',sing:'all:2 NL:1.5 together:1.5',dance:'all:2 NL:1.5',play:'all:2 NL:1.5',all:'day:3',together:'NL:3',day:'NL:3',sun:'NL:3',song:'NL:3',you:'NL:3'}}};
+const NL='\n',END='(end)';
+let topic='dog',ask={};
+function readPrompt(){const t=S.prompt.toLowerCase();topic=Object.keys(TOPICS).find(k=>TOPICS[k].re.test(t))||'any';ask={};
+ const m=[['fast',/\b(fast|quick|speedy|upbeat)\b/],['slow',/\b(slow|slowly|gentle)\b/]].find(([,re])=>re.test(t));if(m)ask.speed=m[0];
+ const md=t.match(/\b(happy|sad|calm|excited|dreamy|playful|silly)\b/);if(md)ask.mood=md[1];
+ const ins=t.match(/\b(piano|guitar|synth|synths)\b/);if(ins)ask.inst=ins[1].replace(/s$/,'')}
+const T=()=>TOPICS[topic];
+function cands(){const t=S.toks,last=t.length?t[t.length-1]:'<s>';if(last===END)return[];const lines=t.filter(w=>w===NL).length;
+ if(t.length>=24||(last===NL&&lines>=3))return[[END,9]];const c=last==='<s>'||last===NL?P(T().start):P(T().lm[last]||'NL:3');if(last===NL)c.push([END,-2+1.6*lines]);return c}
+const softmax=(c,temp)=>{const e=c.map(([,l])=>Math.exp(l/temp)),z=e.reduce((a,b)=>a+b,0);return c.map(([w],i)=>[w,e[i]/z]).sort((a,b)=>b[1]-a[1])};
+function sample(r=Math.random){const p=softmax(cands(),S.temp);let x=r();for(const[w,q]of p){if((x-=q)<=0)return w}return p[0][0]}
+const words=()=>S.toks.filter(w=>w!==NL&&w!==END);
+function autoLyrics(){S.toks=[];const r=rngOf(7+topic.length);while(cands().length)S.toks.push(sample(r))}
+let spec={};
+function guessSpec(){const r=rngOf(S.specSeed*31+topic.length),t=T();
+ const tempo=ask.speed==='fast'?{v:140,you:1}:ask.speed==='slow'?{v:70,you:1}:{v:Math.round((t.tempo+(r()-.5)*20)/2)*2};
+ const mood=ask.mood?{v:ask.mood,you:1}:{v:t.moods[Math.floor(r()*t.moods.length)]};
+ const inst=ask.inst?{v:ask.inst,you:1}:{v:mood.v==='excited'?'synth':mood.v==='calm'||mood.v==='dreamy'||mood.v==='sad'?'piano':'guitar'};
+ spec={tempo,mood,inst,key:{v:mood.v==='sad'||mood.v==='dreamy'?'minor':'major'}}}
+const NC=20;
+function nextCodeOpts(seq){const k=seq.length;if(k>=NC)return[];const beat=60/spec.tempo.v,prev=seq[k-1];let since=0;for(let i=k-1;i>=0&&seq[i].a!=='hit';i--)since++;
+ const due=k===0||(since+1)*.2>=beat*.85;let pd=4;for(let i=k-1;i>=0;i--)if(seq[i].a!=='rest'){pd=seq[i].deg;break}const o=[];
+ if(prev&&prev.a!=='rest')o.push([{a:'hold',deg:prev.deg},due?-.5:2.6]);if(k>0)o.push([{a:'rest',deg:-1},(k%10>=8?1.6:-1)+(prev&&prev.a==='rest'?-1.5:0)]);
+ for(let d=0;d<12;d++){const iv=Math.abs(d-pd);let s=(due?2.2:-1.2)+[1,2,1.3,.3,.2,-.5,-1][Math.min(iv,6)];if([0,2,4,7,9].includes(d))s+=.4;if(k>=NC-2)s+=d===0||d===7?3:-1;o.push([{a:'hit',deg:d},s])}return o}
+function pickCode(seq,r){const o=nextCodeOpts(seq),e=o.map(x=>Math.exp(x[1]/.85)),z=e.reduce((a,b)=>a+b,0);let x=r()*z;for(let i=0;i<o.length;i++){if((x-=e[i])<=0)return o[i][0]}return o[0][0]}
+function writeCodes(){const r=rngOf(S.specSeed*977+topic.length*13+spec.tempo.v);S.codes=[];while(S.codes.length<NC)S.codes.push(pickCode(S.codes,r))}
+function notesOf(codes){const n=[];let cur=null;codes.forEach((c,k)=>{if(c.a==='hit'){cur={start:k*.2,dur:.2,deg:c.deg};n.push(cur)}else if(c.a==='hold'&&cur)cur.dur+=.2;else cur=null});return n}
+const base=()=>spec.mood.v==='calm'||spec.mood.v==='dreamy'||spec.mood.v==='sad'?392:523.25;
+function render(o={}){return synth(Object.assign({notes:notesOf(S.codes),len:NC*.2,tempo:spec.tempo.v,inst:spec.inst.v,key:spec.key.v,base:base(),bass:true,seed:S.seed},o))}
+function roundAudio(rd,extra={}){const a=rd/8;if(rd>=8)return render(extra);return render(Object.assign({mel:a===0?0:.25+.75*a,noise:Math.pow(1-a,1.2),blur:Math.round((1-a)*70),detune:(1-a)*2.5},extra))}
+
+const EXS=['a happy song about my dog','a calm song about the ocean','a fast birthday party song with synth','a slow sad piano song'];
+$('#exs').innerHTML=EXS.map(e=>`<button type="button">${esc(e)}</button>`).join('');
+$('#exs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#prompt').value=b.textContent;onPrompt()});
+function drawNoticed(){const parts=[`<b>Lyrics about:</b> ${esc(T().label)}`];if(ask.speed)parts.push(`<b>speed:</b> ${ask.speed}`);if(ask.mood)parts.push(`<b>mood:</b> ${ask.mood}`);if(ask.inst)parts.push(`<b>instrument:</b> ${ask.inst}`);
+ $('#noticed').innerHTML='The models picked up: '+parts.join(' · ')}
+let pT=0;function onPrompt(){clearTimeout(pT);pT=setTimeout(()=>{S.prompt=$('#prompt').value;readPrompt();S.specSeed=1;autoLyrics();guessSpec();writeCodes();all()},250)}
+$('#prompt').addEventListener('input',onPrompt);
+
+function drawLyrics(){let out='',st=true;for(const w of S.toks){if(w===END)break;if(w===NL){out+='<br>';st=true;continue}out+=(st?'':' ')+`<span class="w">${esc(st?w[0].toUpperCase()+w.slice(1):w)}</span>`;st=false}
+ const c=cands();$('#lyric').innerHTML=out+(c.length?(S.toks.length&&S.toks[S.toks.length-1]!==NL?' ':'')+'<span class="gap"></span>':'');
+ $('#bars').innerHTML=c.length?softmax(c,S.temp).slice(0,4).map(([w,p])=>`<button type="button" class="pick" data-w="${w===NL?'NL':esc(w)}"><span>${w===NL?'new line':w===END?'the end':esc(w)}</span><span class="track"><span class="fill" style="width:${(p*100).toFixed(1)}%"></span></span><span class="pct">${Math.round(p*100)}%</span></button>`).join(''):'<p class="simp">It guessed "the end."</p>';
+ $('#tempO').textContent=S.temp<.7?'Safe':S.temp>1.6?'Wild':'Normal';$('#w1').disabled=$('#wAll').disabled=!c.length}
+$('#bars').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b)return;S.toks.push(b.dataset.w==='NL'?NL:b.dataset.w);drawLyrics();drawSong()});
+$('#w1').addEventListener('click',()=>{if(cands().length){S.toks.push(sample());drawLyrics();drawSong()}});
+let wT=0;$('#wAll').addEventListener('click',()=>{clearInterval(wT);if(RM.matches){while(cands().length)S.toks.push(sample());drawLyrics();drawSong();return}wT=setInterval(()=>{if(!cands().length){clearInterval(wT);return}S.toks.push(sample());drawLyrics();drawSong()},180)});
+$('#w0').addEventListener('click',()=>{clearInterval(wT);S.toks=[];drawLyrics();drawSong()});
+$('#temp').addEventListener('input',e=>{S.temp=+e.target.value;drawLyrics()});
+
+let shown=NC;const from=f=>f.you?'<span class="from you">from your prompt</span>':'<span class="from ai">guessed</span>';
+function drawPlanner(hl=-1){$('#spec').innerHTML=`<b>Tempo</b><span>${spec.tempo.v} beats a minute ${from(spec.tempo)}</span><b>Mood</b><span>${spec.mood.v} ${from(spec.mood)}</span><b>Instrument</b><span>${spec.inst.v} ${from(spec.inst)}</span><b>Key</b><span>${spec.key.v} ${from(spec.key)}</span>`;
+ $('#codes').innerHTML=S.codes.slice(0,shown).map((c,i)=>`<button type="button" class="tile${i===hl?' hl':''}" data-i="${i}" title="code ${codeId(c)}" aria-label="Code ${codeId(c)}">${codeSVG(c)}<span>${String(codeId(c)).slice(0,2)}</span></button>`).join('')+'<span class="slot"></span>'.repeat(NC-shown)}
+let pwT=0;$('#pWrite').addEventListener('click',()=>{clearInterval(pwT);if(RM.matches){shown=NC;drawPlanner();return}shown=0;drawPlanner();pwT=setInterval(()=>{shown++;drawPlanner();if(shown>=NC)clearInterval(pwT)},120)});
+$('#pHear').addEventListener('click',()=>{const tok=play(render({inst:'bare',bass:false})),t0=performance.now(),tick=()=>{const i=Math.floor((performance.now()-t0)/200);if(i<NC&&tok===playToken){drawPlanner(i);requestAnimationFrame(tick)}else drawPlanner()};requestAnimationFrame(tick)});
+$('#pAgain').addEventListener('click',()=>{S.specSeed++;guessSpec();writeCodes();shown=NC;drawPlanner();drawGrid();drawWave()});
+$('#codes').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;const i=+b.dataset.i,c=S.codes[i];let j=i;while(j>0&&S.codes[j].a==='hold')j--;if(c.a!=='rest')play(synth({notes:[{start:0,dur:.25,deg:S.codes[j].deg}],len:.3,inst:'bare',key:spec.key.v,base:base()}));drawPlanner(i)});
+
+const GR=12,GC=NC*2;
+function gridVal(r,c,rd){const notes=notesOf(S.codes),t=c/GC*NC*.2;let dg=null;for(const n of notes)if(t>=n.start&&t<n.start+n.dur)dg=n.deg;
+ const tg=dg===null?.06:Math.max(0,1-Math.abs(r-dg)*.55)*.9+.1*Math.abs(Math.sin(r*1.3+c*.2));const nz=rngOf(S.seed*7919+r*131+c)(),a=rd/8;return Math.min(1,a*tg+(1-a)*nz)}
+function drawGrid(){const{x,W,H}=prep($('#cvG')),br=probe('--brand'),cw=W/GC,ch=H/GR;x.fillStyle=br;for(let c=0;c<GC;c++)for(let r=0;r<GR;r++){x.globalAlpha=gridVal(r,c,S.round);x.fillRect(c*cw+.5,H-(r+1)*ch+.5,cw-1,ch-1)}x.globalAlpha=1;
+ $('#cleanO').textContent=S.round===0?'static':S.round+' of 8';$('#gHear').textContent=S.round===0?'Hear the static':`Hear round ${S.round}`}
+$('#clean').addEventListener('input',e=>{S.round=+e.target.value;drawGrid()});
+$('#gHear').addEventListener('click',()=>play(roundAudio(S.round)));
+let gT=0;function runClean(){clearInterval(gT);const seg=.5,parts=[];for(let rd=0;rd<=8;rd++)parts.push(roundAudio(rd));const n=Math.floor(seg*sr),out=new Float32Array(n*9);
+ parts.forEach((p,rd)=>{for(let k=0;k<n;k++){const sIdx=(rd*n+k)%p.length;out[rd*n+k]=p[sIdx]}});play(out);
+ if(RM.matches){S.round=8;$('#clean').value=8;drawGrid();return}S.round=0;$('#clean').value=0;drawGrid();gT=setInterval(()=>{S.round++;$('#clean').value=S.round;drawGrid();if(S.round>=8)clearInterval(gT)},seg*1000)}
+$('#gRun').addEventListener('click',runClean);
+$('#gDice').addEventListener('click',()=>{S.seed=1+Math.floor(Math.random()*9999);runClean()});
+
+function drawWave(){const d=render(),{x,W,H}=prep($('#cvW')),br=probe('--brand'),n=d.length,win=Math.max(30,Math.round(n*(30/n)**(S.zoom/100))),st=Math.max(0,Math.min(n-win,Math.floor(.62*sr)-Math.floor(win/2)));x.fillStyle=br;x.strokeStyle=br;x.lineWidth=2;
+ if(win>W*2){for(let px=0;px<W;px++){let lo=1,hi=-1;for(let k=st+Math.floor(px*win/W);k<st+Math.floor((px+1)*win/W);k++){lo=Math.min(lo,d[k]);hi=Math.max(hi,d[k])}x.fillRect(px,H/2-hi*H*.45,1,Math.max(1,(hi-lo)*H*.45))}}
+ else{x.beginPath();for(let k=0;k<win;k++){const px=k*W/(win-1),py=H/2-d[st+k]*H*.45;k?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();if(win<=60)for(let k=0;k<win;k++){x.beginPath();x.arc(k*W/(win-1),H/2-d[st+k]*H*.45,2.5,0,7);x.fill()}}
+ $('#zoomO').textContent=win>sr?(win/sr).toFixed(1)+' s':win+' nums';$('#nums').textContent=win<=300?Array.from(d.slice(st,st+8)).map(v=>v.toFixed(2)).join('  ')+' …':`${n.toLocaleString()} numbers in ${(n/sr).toFixed(1)} seconds. Zoom in to read them.`}
+$('#zoom').addEventListener('input',e=>{S.zoom=+e.target.value;drawWave()});
+$('#decOn').addEventListener('click',()=>play(render()));
+$('#decOff').addEventListener('click',()=>{const vals=[];for(let c=0;c<GC;c++)for(let r=0;r<GR;r++)vals.push(gridVal(r,c,8)*2-1);const rate=vals.length/(NC*.2),rep=Math.floor(sr/rate),out=new Float32Array(vals.length*rep);vals.forEach((v,i)=>out.fill(v*.6,i*rep,(i+1)*rep));play(out)});
+
+function drawSong(hl=-1){const w=words();$('#kara').innerHTML=w.length?w.map((x,i)=>`<span class="w${i===hl?' on':''}">${esc(x)}</span>`).join(' '):'<span class="simp">Write some lyrics first.</span>'}
+function drawProg(f){const{x,W,H}=prep($('#cvP'));x.fillStyle=probe('--brand');x.fillRect(0,0,W*f,H)}
+$('#songPlay').addEventListener('click',()=>{const tok=play(render()),notes=notesOf(S.codes),t0=performance.now(),dur=NC*.2;const tick=()=>{const t=(performance.now()-t0)/1000;if(tok!==playToken){drawSong();drawProg(0);return}let i=-1;notes.forEach((n,j)=>{if(t>=n.start)i=j});drawSong(i%Math.max(1,words().length));drawProg(Math.min(1,t/dur));if(t<dur)requestAnimationFrame(tick);else{drawSong();drawProg(0)}};requestAnimationFrame(tick)});
+
+/* ---------- Wires, lanes, play-through ---------- */
+const inner=$('#inner');
+function rel(el){const a=inner.getBoundingClientRect(),r=el.getBoundingClientRect();return{x:r.left-a.left,y:r.top-a.top,w:r.width,h:r.height}}
+const EDGES=[['idea','lyrics','your prompt'],['lyrics','planner','lyrics'],['planner','diff','codes'],['diff','dec','the grid'],['dec','song','sound']];
+const DROPS=[['lyricsL','lyrics'],['plannerL','planner'],['diffL','diff'],['autoL','dec','decoder half']];
+function wires(){inner.querySelectorAll('.chip-on,.lockedlbl,.routelbl').forEach(n=>n.remove());const sv=$('#wires'),W=inner.scrollWidth,H=inner.scrollHeight,ink=getComputedStyle(document.body).color;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.style.width=W+'px';sv.style.height=H+'px';
+ let p=`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="context-stroke"/></marker></defs>`;
+ const add=(cls,txt,x,y)=>{const s=document.createElement('span');s.className=cls;s.textContent=txt;s.style.left=x+'px';s.style.top=y+'px';inner.appendChild(s);return s};
+ for(const[a,b,l]of EDGES){const A=rel($('#c-'+a)),B=rel($('#c-'+b)),y=Math.min(A.y,B.y)+50;p+=`<path d="M${A.x+A.w+4} ${y}H${B.x-6}" stroke="${ink}" stroke-width="2.5" fill="none" marker-end="url(#ah)"/>`;add('chip-on',l,(A.x+A.w+B.x)/2,y-6).dataset.edge=a}
+ const L=rel($('#c-lyrics')),D=rel($('#c-diff')),bot=Math.max(...['lyrics','planner','diff'].map(i=>{const r=rel($('#c-'+i));return r.y+r.h}))+26;
+ p+=`<path d="M${L.x+L.w/2} ${L.y+L.h+4}V${bot}H${D.x+D.w/2}V${D.y+D.h+8}" stroke="var(--brand)" stroke-width="2.5" stroke-dasharray="6 5" fill="none" marker-end="url(#ah)"/>`;
+ add('routelbl','the lyrics, checked every cleanup round',(L.x+L.w/2+D.x+D.w/2)/2,bot+4);
+ if(!inner.classList.contains('collapsed')){for(const[a,b,l]of DROPS){const A=rel($('#c-'+a).parentElement),B=rel($('#c-'+b)),x=B.x+B.w/2,y1=A.y+A.h-8,y2=B.y-6;p+=`<path d="M${x} ${y1}V${y2}" stroke="#2b8a6c" stroke-width="2.5" stroke-dasharray="3 5" fill="none" marker-end="url(#ah)"/>`;add('lockedlbl',(l?l+', ':'')+'fixed after learning',x,(y1+y2)/2)}
+  const E=rel($('#c-examples')),ry=rel($('#c-examples').parentElement).y+12;let last=0;for(const id of['codesL','diffL','autoL']){const R=rel($('#c-'+id));last=Math.max(last,R.x+R.w/2)}
+  p+=`<path d="M${E.x+E.w/2} ${E.y-2}V${ry}H${last}" stroke="#eaf6f0" stroke-width="2.5" fill="none" opacity=".8"/>`;for(const id of['codesL','diffL','autoL']){const R=rel($('#c-'+id));p+=`<path d="M${R.x+R.w/2} ${ry}V${R.y-6}" stroke="#eaf6f0" stroke-width="2.5" fill="none" opacity=".8" marker-end="url(#ah)"/>`}}
+ sv.innerHTML=p}
+function showLearn(on){inner.classList.toggle('collapsed',!on);$('#toggle').textContent=on?'Hide how they learned':'Show how they learned';$('#toggle').setAttribute('aria-expanded',on);requestAnimationFrame(()=>{wires();if(on){drawDiff();drawAuto()}})}
+$('#toggle').addEventListener('click',()=>showLearn(inner.classList.contains('collapsed')));
+inner.addEventListener('click',e=>{const b=e.target.closest('.lockbtn');if(!b)return;showLearn(true);const t=$('#'+b.dataset.go);setTimeout(()=>{t.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center',inline:'center'});t.classList.add('active');setTimeout(()=>t.classList.remove('active'),1600)},60)});
+const STEPS=[['idea','You described the song you want.'],['lyrics','The lyrics model writes the words, one guess at a time.'],['planner','The planner fills in the settings, then writes the tune as codes.'],['diff','The diffusion model cleans static into a grid, checking the codes and lyrics each round.'],['dec','The decoder unpacks the grid into sound.'],['song','Your song is ready. Press play.']];
+let tm=[];$('#play').addEventListener('click',()=>{tm.forEach(clearTimeout);tm=[];const gap=RM.matches?300:1800;
+ STEPS.forEach(([id,msg],i)=>tm.push(setTimeout(()=>{$$('.card').forEach(c=>c.classList.remove('active'));const el=$('#c-'+id);el.classList.add('active');$('#status').textContent=msg;el.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'nearest',inline:'center'});
+  const ch=inner.querySelector(`.chip-on[data-edge="${STEPS[i-1]?.[0]}"]`);if(ch){ch.classList.add('pop');setTimeout(()=>ch.classList.remove('pop'),350)}
+  if(id==='lyrics'){S.toks=[];drawLyrics();$('#wAll').click()}if(id==='planner')$('#pWrite').click();if(id==='diff'){S.round=0;$('#clean').value=0;drawGrid();let r=0;const iv=setInterval(()=>{r++;S.round=r;$('#clean').value=r;drawGrid();if(r>=8)clearInterval(iv)},180)}if(id==='song')drawSong()},i*gap)));
+ tm.push(setTimeout(()=>$$('.card').forEach(c=>c.classList.remove('active')),STEPS.length*gap+600))});
+
+function all(){drawNoticed();drawLyrics();drawPlanner();drawGrid();drawWave();drawSong();requestAnimationFrame(wires)}
+S.prompt=$('#prompt').value;readPrompt();autoLyrics();guessSpec();writeCodes();all();drawSongs();drawSlices();drawDiff();drawAuto();
+const ro=new ResizeObserver(()=>{wires();drawGrid();drawWave();drawDiff();drawAuto()});ro.observe(inner);
+const mo=new MutationObserver(()=>{all();drawDiff();drawAuto()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>

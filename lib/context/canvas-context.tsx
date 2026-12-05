@@ -18,11 +18,13 @@ import React, {
 import type {
   CanvasCard,
   CanvasState,
+  Point,
   LessonCard,
   MenuChoiceId,
   MenuMode,
   SongCard,
   SongCardData,
+  SongLabCard,
   SongRecord,
   StoryCard,
   StoryCardData,
@@ -38,12 +40,24 @@ import {
   MIN_ZOOM,
   type CanvasStore,
 } from '@/lib/canvas/canvas-storage';
-import { placeNewCard, viewportToReveal } from '@/lib/canvas/placement';
+import { cardRects, CARD_SIZE, findFreeSpot, placeNewCard, viewportToReveal, type Rect, type Size } from '@/lib/canvas/placement';
 import { base64ToBlob, clearAllAudio, deleteAudio, putAudio } from '@/lib/canvas/audio-store';
 import { FRIENDLY_ERRORS, MENU_CHOICES, STORY_ERRORS, ZHORAI_LINES } from '@/lib/data/canvas-content';
 import { LESSONS, type LessonId } from '@/lib/data/lessons';
 
 const SAVE_DEBOUNCE_MS = 300;
+const FOCUS_MS = 650;
+
+/** Ease in and out (slow start, slow finish). */
+const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/** A rectangle in board screen pixels (relative to the board's top-left). */
+export interface ScreenRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 function uid(prefix: string): string {
   const rand =
@@ -159,6 +173,22 @@ interface CanvasContextValue {
   editStoryPage: (id: string, pageIndex: number, text: string) => void;
   expandCard: (id: string) => void;
   collapseCard: () => void;
+  /** Lay a song's Song Lab cards out on the canvas (or focus the existing group). */
+  openSongLab: (songCardId: string) => void;
+  /** Song Lab group waiting to be aligned beside its song and focused, once it has rendered. */
+  pendingSongLabFocus: { id: string; align: boolean } | null;
+  clearSongLabFocus: () => void;
+  /**
+   * Ease the view so a rectangle (in board screen pixels) sits in the main view area.
+   * `zoom` changes the zoom too (around the rectangle); omitted keeps it.
+   */
+  focusScreenRect: (rect: ScreenRect, opts?: { zoom?: number }) => void;
+  /** Same, for a rectangle in world coordinates. */
+  focusWorldRect: (rect: Rect, opts?: { zoom?: number }) => void;
+  /** Cards report their rendered size so placement never stacks cards. */
+  reportCardSize: (id: string, size: Size) => void;
+  /** Move a card to the nearest free spot at or right of `at`; returns where it went. */
+  placeCardFreely: (id: string, at: Point, size: Size) => Point;
   setPanelOpen: (open: boolean) => void;
   postZhorai: (event: ZhoraiEvent) => void;
   startOver: () => void;
@@ -178,6 +208,14 @@ export function CanvasProvider({
   const [unreadCount, setUnreadCount] = useState(0);
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [pendingSongLabFocus, setPendingSongLabFocus] = useState<{ id: string; align: boolean } | null>(null);
+  const animFrame = useRef<number | null>(null);
+  /** Rendered card sizes in world units (layout size, unaffected by zoom). */
+  const cardSizes = useRef(new Map<string, Size>());
+  const sizeOf = useCallback((c: CanvasCard): Size => cardSizes.current.get(c.id) ?? CARD_SIZE[c.kind], []);
+  const reportCardSize = useCallback((id: string, size: Size) => {
+    cardSizes.current.set(id, size);
+  }, []);
   const boardSizeRef = useRef({ width: 1280, height: 800 });
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -209,11 +247,69 @@ export function CanvasProvider({
     boardSizeRef.current = size;
   }, []);
 
-  const setViewport = useCallback((vp: Viewport | ((prev: Viewport) => Viewport)) => {
-    setState((s) => ({ ...s, viewport: typeof vp === 'function' ? vp(s.viewport) : vp }));
+  const cancelViewportAnimation = useCallback(() => {
+    if (animFrame.current !== null) cancelAnimationFrame(animFrame.current);
+    animFrame.current = null;
   }, []);
+  useEffect(() => cancelViewportAnimation, [cancelViewportAnimation]);
+
+  /** Ease the viewport to `target` (instant with reduced motion). Any user pan/zoom cancels it. */
+  const animateViewportTo = useCallback(
+    (target: Viewport) => {
+      cancelViewportAnimation();
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const from = stateRef.current.viewport;
+      if (reduced) {
+        setState((s) => ({ ...s, viewport: target }));
+        return;
+      }
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = easeInOutCubic(Math.min(1, (now - t0) / FOCUS_MS));
+        const vp = {
+          x: from.x + (target.x - from.x) * k,
+          y: from.y + (target.y - from.y) * k,
+          zoom: from.zoom + (target.zoom - from.zoom) * k,
+        };
+        setState((s) => ({ ...s, viewport: vp }));
+        animFrame.current = k < 1 ? requestAnimationFrame(step) : null;
+      };
+      animFrame.current = requestAnimationFrame(step);
+    },
+    [cancelViewportAnimation]
+  );
+
+  const focusWorldRect = useCallback(
+    (rect: Rect, opts?: { zoom?: number }) => {
+      const vp = stateRef.current.viewport;
+      const { width, height } = boardSizeRef.current;
+      const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, opts?.zoom ?? vp.zoom));
+      // Put the rectangle's centre where new cards go (left of Zhorai's menu).
+      const cx = rect.x + rect.width / 2;
+      const cy = rect.y + rect.height / 2;
+      animateViewportTo({ zoom, x: Math.round(width * 0.42 - cx * zoom), y: Math.round(height * 0.48 - cy * zoom) });
+    },
+    [animateViewportTo]
+  );
+
+  const focusScreenRect = useCallback(
+    (rect: ScreenRect, opts?: { zoom?: number }) => {
+      const vp = stateRef.current.viewport;
+      focusWorldRect(
+        { x: (rect.left - vp.x) / vp.zoom, y: (rect.top - vp.y) / vp.zoom, width: rect.width / vp.zoom, height: rect.height / vp.zoom },
+        opts
+      );
+    },
+    [focusWorldRect]
+  );
+
+  const setViewport = useCallback((vp: Viewport | ((prev: Viewport) => Viewport)) => {
+    cancelViewportAnimation();
+    setState((s) => ({ ...s, viewport: typeof vp === 'function' ? vp(s.viewport) : vp }));
+  }, [cancelViewportAnimation]);
 
   const zoomBy = useCallback((factor: number, anchor?: { x: number; y: number }) => {
+    cancelViewportAnimation();
     setState((s) => {
       const { width, height } = boardSizeRef.current;
       const a = anchor ?? { x: width / 2, y: height / 2 };
@@ -224,11 +320,12 @@ export function CanvasProvider({
         viewport: { zoom, x: a.x - (a.x - s.viewport.x) * k, y: a.y - (a.y - s.viewport.y) * k },
       };
     });
-  }, []);
+  }, [cancelViewportAnimation]);
 
   const resetView = useCallback(() => {
+    cancelViewportAnimation();
     setState((s) => ({ ...s, viewport: { x: 0, y: 0, zoom: 1 } }));
-  }, []);
+  }, [cancelViewportAnimation]);
 
   const updateCard = useCallback(<T extends CanvasCard>(id: string, fn: (card: T) => T) => {
     setState((s) => ({
@@ -258,6 +355,7 @@ export function CanvasProvider({
     const card = stateRef.current.cards.find((c) => c.id === id);
     if (card?.kind === 'song' && card.data.song) void deleteAudio(card.data.song.audioKey);
     setState((s) => ({ ...s, cards: s.cards.filter((c) => c.id !== id) }));
+    cardSizes.current.delete(id);
     setExpandedCardId((cur) => (cur === id ? null : cur));
   }, []);
 
@@ -287,12 +385,22 @@ export function CanvasProvider({
   const addCard = useCallback((build: (pos: { x: number; y: number }) => CanvasCard) => {
     setState((s) => {
       const kind = build({ x: 0, y: 0 }).kind;
-      const pos = placeNewCard(kind, s.cards, s.viewport, boardSizeRef.current);
+      const pos = placeNewCard(kind, s.cards, s.viewport, boardSizeRef.current, sizeOf);
       const card = build(pos);
       const reveal = viewportToReveal(card, s.viewport, boardSizeRef.current);
       return { ...s, cards: [...s.cards, card], viewport: reveal ?? s.viewport };
     });
-  }, []);
+  }, [sizeOf]);
+
+  const placeCardFreely = useCallback(
+    (id: string, at: Point, size: Size): Point => {
+      const others = stateRef.current.cards.filter((c) => c.id !== id);
+      const spot = findFreeSpot(at, size, cardRects(others, sizeOf));
+      setState((s) => ({ ...s, cards: s.cards.map((c) => (c.id === id ? { ...c, ...spot } : c)) }));
+      return spot;
+    },
+    [sizeOf]
+  );
 
   const openLesson = useCallback<CanvasContextValue['openLesson']>(
     (lessonId, opts) => {
@@ -544,6 +652,39 @@ export function CanvasProvider({
 
   const collapseCard = useCallback(() => setExpandedCardId(null), []);
 
+  const openSongLab = useCallback(
+    (songCardId: string) => {
+      const existing = stateRef.current.cards.find(
+        (c): c is SongLabCard => c.kind === 'songLab' && c.songCardId === songCardId
+      );
+      if (existing) {
+        bringToFront(existing.id);
+        setPendingSongLabFocus({ id: existing.id, align: false });
+        return;
+      }
+      const song = stateRef.current.cards.find((c): c is SongCard => c.id === songCardId && c.kind === 'song');
+      if (!song?.data.song) return;
+      const id = uid('songlab');
+      const card: SongLabCard = {
+        id,
+        kind: 'songLab',
+        title: song.data.song.title,
+        songCardId,
+        // Own-lyrics songs have no prompt; their style description is the closest thing.
+        prompt: song.data.song.prompt.trim() || song.data.song.stylePrompt,
+        createdAt: Date.now(),
+        // Provisional: once measured, the group moves beside the song into free space (SongLabGroup).
+        x: song.x,
+        y: song.y,
+      };
+      setState((s) => ({ ...s, cards: [...s.cards, card] }));
+      setPendingSongLabFocus({ id, align: true });
+    },
+    [bringToFront]
+  );
+
+  const clearSongLabFocus = useCallback(() => setPendingSongLabFocus(null), []);
+
   const setPanelOpen = useCallback((open: boolean) => {
     setIsPanelOpen(open);
     if (open) setUnreadCount(0);
@@ -588,6 +729,13 @@ export function CanvasProvider({
       editStoryPage,
       expandCard,
       collapseCard,
+      openSongLab,
+      pendingSongLabFocus,
+      clearSongLabFocus,
+      focusScreenRect,
+      focusWorldRect,
+      reportCardSize,
+      placeCardFreely,
       setPanelOpen,
       postZhorai,
       startOver,
@@ -617,6 +765,13 @@ export function CanvasProvider({
       editStoryPage,
       expandCard,
       collapseCard,
+      openSongLab,
+      pendingSongLabFocus,
+      clearSongLabFocus,
+      focusScreenRect,
+      focusWorldRect,
+      reportCardSize,
+      placeCardFreely,
       setPanelOpen,
       postZhorai,
       startOver,

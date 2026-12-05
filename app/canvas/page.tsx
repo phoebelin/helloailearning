@@ -13,6 +13,7 @@ import { CanvasCardFrame } from '@/components/canvas/canvas-card';
 import { SongCardView } from '@/components/canvas/song-card';
 import { StoryCardView } from '@/components/canvas/story-card';
 import { ExpandedLesson, LessonCardView } from '@/components/canvas/lesson-card';
+import { SongLabGroup } from '@/components/canvas/song-lab-group';
 import { ZhoraiCorner } from '@/components/canvas/zhorai-corner';
 import { ZhoraiPanel } from '@/components/canvas/zhorai-panel';
 import { CanvasToolbar } from '@/components/canvas/canvas-toolbar';
@@ -49,6 +50,8 @@ function CanvasScreen() {
               <SongCardView card={card} />
             ) : card.kind === 'story' ? (
               <StoryCardView card={card} />
+            ) : card.kind === 'songLab' ? (
+              <SongLabGroup card={card} />
             ) : (
               <LessonCardView card={card} />
             )}

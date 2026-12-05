@@ -6,7 +6,7 @@
  * Movement is divided by zoom so the card tracks the pointer at any scale.
  */
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useCanvas } from '@/lib/context/canvas-context';
 import type { CanvasCard as CanvasCardModel } from '@/types/canvas';
 import { CARD_SIZE } from '@/lib/canvas/placement';
@@ -21,14 +21,29 @@ export function CanvasCardFrame({
   card: CanvasCardModel;
   children: React.ReactNode;
 }) {
-  const { viewport, moveCard, bringToFront } = useCanvas();
+  const { viewport, moveCard, bringToFront, reportCardSize } = useCanvas();
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  // Report the rendered size (layout px = world units) so new cards are never placed on top.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const report = () => reportCardSize(card.id, { width: el.offsetWidth, height: el.offsetHeight });
+    report();
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [card.id, reportCardSize]);
   const drag = useRef<{ pointerId: number; sx: number; sy: number; cx: number; cy: number; moved: boolean } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     bringToFront(card.id);
-    if ((e.target as HTMLElement).closest(INTERACTIVE)) return;
+    const target = e.target as HTMLElement;
+    if (target.closest(INTERACTIVE)) return;
+    // Song Lab is a wide group of cards: it drags by its title only, so the rest pans the canvas.
+    if (card.kind === 'songLab' && !target.closest('[data-drag-handle]')) return;
     e.stopPropagation();
     // Pointer capture is taken only once a real drag starts (see onPointerMove);
     // capturing here would retarget plain clicks away from the card's content.
@@ -67,6 +82,7 @@ export function CanvasCardFrame({
 
   return (
     <div
+      ref={frameRef}
       data-testid={`canvas-card-${card.kind}`}
       data-card-id={card.id}
       onPointerDown={onPointerDown}
@@ -78,7 +94,8 @@ export function CanvasCardFrame({
         position: 'absolute',
         left: card.x,
         top: card.y,
-        width: CARD_SIZE[card.kind].width,
+        // Song Lab sizes itself to its own board.
+        width: card.kind === 'songLab' ? 'max-content' : CARD_SIZE[card.kind].width,
         cursor: isDragging ? 'grabbing' : 'grab',
         userSelect: isDragging ? 'none' : undefined,
         filter: isDragging ? 'drop-shadow(0 12px 24px rgba(0,0,0,0.12))' : undefined,

@@ -271,15 +271,15 @@ function PlayBar({ song }: { song: SongRecord }) {
 }
 
 function SongReady({ card }: { card: SongCardModel }) {
-  const { removeCard } = useCanvas();
+  const { removeCard, openSongLab } = useCanvas();
   const song = card.data.song!;
-  const [soon, setSoon] = useState<'remix' | 'open' | null>(null);
+  const [soon, setSoon] = useState<'remix' | null>(null);
   const preview = song.lyrics
     .split('\n')
     .filter((l) => l.trim() && !/^\[.*\]$/.test(l.trim()))
     .slice(0, 4);
 
-  const showSoon = (which: 'remix' | 'open') => setSoon((cur) => (cur === which ? null : which));
+  const showSoon = (which: 'remix') => setSoon((cur) => (cur === which ? null : which));
 
   return (
     <div className="relative" data-testid="song-ready-card">
@@ -301,7 +301,7 @@ function SongReady({ card }: { card: SongCardModel }) {
           <PlayBar song={song} />
           {soon && (
             <div role="status" data-testid="song-coming-soon" className="rounded-xl bg-fill p-3">
-              <Text type="body" size="sm">{soon === 'remix' ? SONG_CARD_COPY.remixSoon : SONG_CARD_COPY.openUpSoon}</Text>
+              <Text type="body" size="sm">{SONG_CARD_COPY.remixSoon}</Text>
             </div>
           )}
         </CardShell>
@@ -319,9 +319,9 @@ function SongReady({ card }: { card: SongCardModel }) {
         <IconButton
           icon={<Lightbulb size={18} />}
           label={SONG_CARD_COPY.openUp}
-          tooltip={`${SONG_CARD_COPY.openUp} (coming soon)`}
+          tooltip={SONG_CARD_COPY.openUpTooltip}
           variant="secondary"
-          onClick={() => showSoon('open')}
+          onClick={() => openSongLab(card.id)}
         />
       </div>
     </div>

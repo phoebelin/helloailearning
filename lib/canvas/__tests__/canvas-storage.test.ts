@@ -5,7 +5,7 @@ import {
   MAX_ZOOM,
   parseCanvasState,
 } from '../canvas-storage';
-import { CARD_GAP, CARD_SIZE, placeNewCard, viewportToReveal } from '../placement';
+import { CARD_GAP, CARD_SIZE, findFreeSpot, overlaps, placeNewCard, viewportToReveal } from '../placement';
 import type { CanvasState, SongCard } from '@/types/canvas';
 import { FRIENDLY_ERRORS } from '@/lib/data/canvas-content';
 
@@ -89,12 +89,34 @@ describe('placement', () => {
   });
 
   it('places later cards to the right of the most recent card', () => {
-    const older = songCard({ id: 'a', x: 500, y: 0, createdAt: 1 });
+    const older = songCard({ id: 'a', x: 100, y: 2000, createdAt: 1 });
     const newest = songCard({ id: 'b', x: 100, y: 50, createdAt: 2 });
     expect(placeNewCard('lesson', [older, newest], vp, board)).toEqual({
       x: 100 + CARD_SIZE.song.width + CARD_GAP,
       y: 50,
     });
+  });
+
+  it('never places a new card on top of an existing one', () => {
+    // An older card sits where the new one would go: the new card moves past it.
+    const older = songCard({ id: 'a', x: 500, y: 0, createdAt: 1 });
+    const newest = songCard({ id: 'b', x: 100, y: 50, createdAt: 2 });
+    const p = placeNewCard('lesson', [older, newest], vp, board);
+    expect(p).toEqual({ x: 500 + CARD_SIZE.song.width + CARD_GAP, y: 50 });
+    const rect = { ...p, ...CARD_SIZE.lesson };
+    for (const c of [older, newest]) expect(overlaps(rect, { x: c.x, y: c.y, ...CARD_SIZE.song })).toBe(false);
+  });
+
+  it('uses measured sizes when it has them', () => {
+    const tall = songCard({ id: 'a', x: 0, y: 0, createdAt: 1 });
+    const sizeOf = () => ({ width: 2400, height: 1500 });
+    expect(placeNewCard('song', [tall], vp, board, sizeOf)).toEqual({ x: 2400 + CARD_GAP, y: 0 });
+  });
+
+  it('finds the first free spot along a row of cards', () => {
+    const row = [0, 1, 2].map((i) => ({ x: i * 500, y: 0, width: 400, height: 300 }));
+    expect(findFreeSpot({ x: 10, y: 10 }, { width: 300, height: 300 }, row, 50)).toEqual({ x: 1450, y: 10 });
+    expect(findFreeSpot({ x: 0, y: 1000 }, { width: 300, height: 300 }, row, 50)).toEqual({ x: 0, y: 1000 });
   });
 
   it('accounts for pan and zoom when placing the first card', () => {

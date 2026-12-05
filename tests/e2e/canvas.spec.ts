@@ -122,11 +122,60 @@ test.describe('Canvas', () => {
     const song = page.getByTestId('song-ready-card');
     await expect(song).toBeVisible();
     await expect(song.getByRole('heading', { name: 'Dancing Trees' })).toBeVisible();
+    // The lightbulb lays Song Lab's cards onto the canvas (PRD 0006), seeded with the
+    // song's prompt, and the view eases to its first card.
     await song.getByRole('button', { name: 'Open it up' }).click();
-    await expect(page.getByTestId('song-coming-soon')).toBeVisible();
+    const lab = page.getByTestId('song-lab-group');
+    await expect(lab).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    const prompt = lab.getByTestId('sl-prompt');
+    await expect(prompt).toHaveValue('trees dancing');
+    await expect
+      .poll(async () => {
+        const box = await lab.locator('[data-card="prompt"]').boundingBox();
+        const vp = page.viewportSize()!;
+        return !!box && box.x >= 0 && box.y >= 0 && box.x + box.width <= vp.width && box.y + box.height <= vp.height;
+      })
+      .toBe(true);
+    // Nothing is stacked: the group sits clear of the song, and a new card goes into free space.
+    const intersects = (a: { x: number; y: number; width: number; height: number } | null, b: typeof a) =>
+      !!a && !!b && a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    await page.getByTestId('menu-choice-create-story').dispatchEvent('click');
+    const story = page.getByTestId('canvas-card-story');
+    await expect(story).toHaveCount(1);
+    const [songBox, labBox, storyBox] = await Promise.all([
+      page.getByTestId('canvas-card-song').boundingBox(),
+      page.getByTestId('canvas-card-songLab').boundingBox(),
+      story.boundingBox(),
+    ]);
+    expect(intersects(songBox, labBox)).toBe(false);
+    expect(intersects(storyBox, labBox)).toBe(false);
+    expect(intersects(storyBox, songBox)).toBe(false);
+    await page.getByTestId('song-ready-card').getByRole('button', { name: 'Open it up' }).dispatchEvent('click');
+
+    // "How it learned" pans the canvas to the learning card (it never scrolls the board).
+    await lab.locator('[data-card="lyrics"]').getByRole('button', { name: 'How it learned' }).click();
+    const learned = lab.locator('[data-card="learnWords"]');
+    await expect(learned).toHaveClass(/sl-active/);
+    await expect
+      .poll(async () => {
+        const box = await learned.boundingBox();
+        const vp = page.viewportSize()!;
+        return !!box && box.y >= 0 && box.y < vp.height && box.x >= 0 && box.x < vp.width;
+      })
+      .toBe(true);
+    expect(await page.getByTestId('canvas-board').evaluate((b) => b.scrollTop + b.scrollLeft)).toBe(0);
+    // Opening again focuses the same group instead of adding another (the song is off-screen now).
+    await song.getByRole('button', { name: 'Open it up' }).dispatchEvent('click');
+    await expect(page.getByTestId('song-lab-group')).toHaveCount(1);
 
     await page.reload();
     await expect(page.getByTestId('song-ready-card')).toBeVisible();
+    // Song Lab stays on the canvas after a reload; its close button removes it.
+    await expect(page.getByTestId('song-lab-group')).toBeVisible();
+    // (The close button sits in the group's header, which may be off-screen on the canvas.)
+    await page.getByTestId('song-lab-group').getByRole('button', { name: 'Close Song Lab' }).dispatchEvent('click');
+    await expect(page.getByTestId('song-lab-group')).toHaveCount(0);
     // Returning visitors skip the greeting.
     await expect(page.getByTestId('canvas-menu')).toBeVisible({ timeout: 2_000 });
   });

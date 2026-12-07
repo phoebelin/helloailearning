@@ -44,3 +44,15 @@ Format:
   screenshots and console/network capture.
 - **Prevention for next run:** in headless contexts, skip straight to the Playwright
   fallback instead of waiting on Chrome MCP to time out.
+
+## 2026-12-06 — Port 3000 owned by another checkout; nested worktree breaks `next lint`
+- **Symptom:** Playwright runs hit an unrelated app on :3000 (another checkout's dev server);
+  `npm run lint` in `.claude/worktrees/<name>` fails with `Plugin "@next/next" was conflicted`.
+- **Root cause:** worktrees share the machine with the main checkout's dev server; ESLint
+  walks up and also loads the main checkout's `.eslintrc.json`.
+- **Workaround/fix applied:** dev server on another port (`npm run dev -- -p 3017` via a
+  `.claude/launch.json` entry) plus a throwaway Playwright config that spreads
+  `playwright.config.ts` with `baseURL: http://localhost:3017` and `webServer: undefined`;
+  lint with `npx eslint --no-eslintrc -c .eslintrc.json --ext .ts,.tsx app components lib`.
+- **Prevention for next run:** in a worktree, check `lsof -iTCP:3000 -sTCP:LISTEN` first and
+  pick a free port; never kill a :3000 server you didn't start.

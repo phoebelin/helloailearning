@@ -38,11 +38,11 @@
   - [x] 1.3 Create `components/landing/landing.css` with the reference keyframes (`fadeup`, `slidein`, `pop`, `bob`, `jump`, `blink`, `eqb`, `walk`, `hop`, `heart`), interaction classes, wallpaper + dot-grid backgrounds and the reduced-motion reset, all scoped to `.landing`.
   - [x] 1.4 Create `lib/data/landing-content.ts` with every piece of copy and demo data from the reference.
   - [x] 1.5 Create `lib/landing/demo-logic.ts` (Zhorai answer, parent-prompt phase + question, guess label/italic) and unit tests in `lib/landing/__tests__/demo-logic.test.ts`.
-- [ ] 2.0 Page shell, nav, hero and shared waitlist form
-  - [ ] 2.1 `LandingWaitlistProvider` + `WaitlistForm` (`hero` / `cta` variants): POST email to `/api/waitlist`, inline errors, visually hidden label, privacy link, shared success state with pop-in.
-  - [ ] 2.2 Nav: wordmark in Young Serif, Try it / How it works / Why it matters links, black "Join the waitlist" button wired to `openWaitlist`; hero form scrolls into view and focuses on the signal.
-  - [ ] 2.3 Hero: Caveat eyebrow, H1 with yellow highlighter on "together.", subhead, form, small print.
-  - [ ] 2.4 Rebuild `app/page.tsx` around `AppShell` with the new sections; keep `WaitlistRedirectListener` in `Suspense`; remove `Hero`/`Features`/`Testimonials`.
+- [x] 2.0 Page shell, nav, hero and shared waitlist form
+  - [x] 2.1 `LandingWaitlistProvider` + `WaitlistForm` (`hero` / `cta` variants): POST email to `/api/waitlist`, inline errors, visually hidden label, privacy link, shared success state with pop-in.
+  - [x] 2.2 Nav: wordmark in Young Serif, Try it / How it works / Why it matters links, black "Join the waitlist" button wired to `openWaitlist`; hero form scrolls into view and focuses on the signal.
+  - [x] 2.3 Hero: Caveat eyebrow, H1 with yellow highlighter on "together.", subhead, form, small print.
+  - [x] 2.4 Rebuild `app/page.tsx` around `AppShell` with the new sections; keep `WaitlistRedirectListener` in `Suspense`; remove `Hero`/`Features`/`Testimonials`.
 - [ ] 3.0 "Try it" hero demo (Song Lab lyrics + parent phone)
   - [ ] 3.1 `BrowserFrame` component (address prop, `size` for hero vs feature rows).
   - [ ] 3.2 Full-bleed pastel wallpaper section with the dot-grid canvas body.

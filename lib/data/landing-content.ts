@@ -9,6 +9,8 @@
 
 import { EXAMPLE_PROMPTS } from '@/lib/data/song-lab-data';
 
+export const NAV_WORDMARK = 'AI Literacy for Kids';
+
 export const NAV_LINKS = [
   { label: 'Try it', href: '#try' },
   { label: 'How it works', href: '#features' },

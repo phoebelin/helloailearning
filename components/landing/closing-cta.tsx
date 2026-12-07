@@ -22,7 +22,7 @@ export function ClosingCta() {
             />
           ))}
         </div>
-        <h2 className={cn('lp-serif m-0 max-w-[780px] leading-[1.02] [font-size:clamp(36px,5vw,64px)]')}>{CTA_COPY.title}</h2>
+        <h2 className={cn('lp-serif m-0 max-w-[780px] leading-[1.02] [font-size:clamp(30px,3.8vw,48px)]')}>{CTA_COPY.title}</h2>
         <WaitlistForm variant="cta" />
       </div>
     </section>

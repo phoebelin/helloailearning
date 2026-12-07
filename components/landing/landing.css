@@ -14,6 +14,8 @@
 .landing a { color: var(--color-lp-ink); }
 .landing a:hover { color: var(--color-lp-ink); text-decoration-thickness: 2px; }
 .landing :focus-visible { outline: 3px solid var(--color-lp-ink); outline-offset: 3px; }
+/* Sections focused by the nav's eased scroll (tabindex=-1) shouldn't draw a ring. */
+.landing [tabindex='-1']:focus { outline: none; }
 .landing img { max-width: 100%; }
 
 /* --- type ---------------------------------------------------------------- */
@@ -21,11 +23,11 @@
 .lp-hand { font-family: var(--font-lp-hand), cursive; }
 .lp-h1 {
   margin: 0; font-family: var(--font-lp-serif), Georgia, serif; font-weight: 400;
-  font-size: clamp(44px, 6vw, 84px); line-height: 1.02; letter-spacing: -0.02em; max-width: 960px;
+  font-size: clamp(36px, 4.6vw, 64px); line-height: 1.04; letter-spacing: -0.02em; max-width: 960px;
 }
 .lp-h2 {
   margin: 0; font-family: var(--font-lp-serif), Georgia, serif; font-weight: 400;
-  font-size: clamp(34px, 3.6vw, 48px); line-height: 1.06;
+  font-size: clamp(28px, 2.8vw, 38px); line-height: 1.1;
 }
 .lp-kicker {
   margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.1em;

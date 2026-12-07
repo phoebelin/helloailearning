@@ -7,6 +7,10 @@ import { Caveat, Figtree, Young_Serif } from 'next/font/google';
  */
 export const youngSerif = Young_Serif({ subsets: ['latin'], weight: '400', variable: '--font-lp-serif' });
 export const figtree = Figtree({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-lp-sans' });
-export const caveat = Caveat({ subsets: ['latin'], weight: ['500', '600', '700'], variable: '--font-lp-hand' });
+// Caveat loads as a variable font (no `weight`): asking Google Fonts for discrete
+// Caveat weights returns extensionless `/l/font?kit=` URLs, which crash next/font
+// at build time ("Cannot read properties of null (reading '1')"). The variable
+// axis (400–700) still covers the 500/600/700 the page uses.
+export const caveat = Caveat({ subsets: ['latin'], variable: '--font-lp-hand' });
 
 export const landingFontVars = `${youngSerif.variable} ${figtree.variable} ${caveat.variable}`;

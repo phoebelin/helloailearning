@@ -34,7 +34,7 @@ export const HERO_COPY = {
   eyebrow: 'for parents & kids, side by side',
   titleLead: "The AI project you'll actually do ",
   titleHighlight: 'together.',
-  subhead: 'Make a song, a story or a film with your kid. Then open it up and discover, together, how the AI made it.',
+  subhead: 'Make a song, a story or a film with your kid. Then explore how the AI created it together.',
 } as const;
 
 // ---------------------------------------------------------------------------

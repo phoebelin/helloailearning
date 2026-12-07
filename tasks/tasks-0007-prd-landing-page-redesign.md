@@ -49,11 +49,11 @@
   - [x] 3.3 Kid's card: 3 example-prompt chips, lyric with fade-up words and blinking blank, top-3 guess bars with animated widths, italic "new line"/"the end", "It guessed the end." — all from `candidates`/`softmax`/`sample` at temperature 1.
   - [x] 3.4 "Let it finish" (one writer at a time, ~320ms per token, cleared on unmount / Start over / chip change) and "Start over"; Coda bobs while writing.
   - [x] 3.5 Parent phone "Ask them now" card: phase-driven question that slides in on change; "Asked it" toggle that resets when the lyric changes.
-- [ ] 4.0 Feature rows and demos
-  - [ ] 4.1 `FeatureRow` (numbered label, H2, body, extra slot, "→" link, `reverse`), demo panel + browser window.
-  - [ ] 4.2 Create row: segmented tablist with sliding pill in the text column; Story (3 pages, Back/Next/Start again, monster per page), Music (play/pause, 24 EQ bars, line highlight every 1.4s), Animation (Mori walk + hop paused until Play, 6-frame filmstrip, caption).
-  - [ ] 4.3 Learn row: Zhorai fact chips → "Inside Zhorai's mind" panel, ask button with the three answer cases, toggling clears the answer.
-  - [ ] 4.4 Share row: song card, recipient chips, Send → message slides onto the phone, reply + hearts ~1.4s later, recipient change resets; timers cleared on unmount.
+- [x] 4.0 Feature rows and demos
+  - [x] 4.1 `FeatureRow` (numbered label, H2, body, extra slot, "→" link, `reverse`), demo panel + browser window.
+  - [x] 4.2 Create row: segmented tablist with sliding pill in the text column; Story (3 pages, Back/Next/Start again, monster per page), Music (play/pause, 24 EQ bars, line highlight every 1.4s), Animation (Mori walk + hop paused until Play, 6-frame filmstrip, caption).
+  - [x] 4.3 Learn row: Zhorai fact chips → "Inside Zhorai's mind" panel, ask button with the three answer cases, toggling clears the answer.
+  - [x] 4.4 Share row: song card, recipient chips, Send → message slides onto the phone, reply + hearts ~1.4s later, recipient change resets; timers cleared on unmount.
 - [ ] 5.0 Why it matters, value props and closing CTA
   - [ ] 5.1 Pastel band with eyebrow, H2 and the two sourced stats.
   - [ ] 5.2 Three raised value-prop cards with black numbered circles.

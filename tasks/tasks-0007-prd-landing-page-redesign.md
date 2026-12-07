@@ -43,12 +43,12 @@
   - [x] 2.2 Nav: wordmark in Young Serif, Try it / How it works / Why it matters links, black "Join the waitlist" button wired to `openWaitlist`; hero form scrolls into view and focuses on the signal.
   - [x] 2.3 Hero: Caveat eyebrow, H1 with yellow highlighter on "together.", subhead, form, small print.
   - [x] 2.4 Rebuild `app/page.tsx` around `AppShell` with the new sections; keep `WaitlistRedirectListener` in `Suspense`; remove `Hero`/`Features`/`Testimonials`.
-- [ ] 3.0 "Try it" hero demo (Song Lab lyrics + parent phone)
-  - [ ] 3.1 `BrowserFrame` component (address prop, `size` for hero vs feature rows).
-  - [ ] 3.2 Full-bleed pastel wallpaper section with the dot-grid canvas body.
-  - [ ] 3.3 Kid's card: 3 example-prompt chips, lyric with fade-up words and blinking blank, top-3 guess bars with animated widths, italic "new line"/"the end", "It guessed the end." — all from `candidates`/`softmax`/`sample` at temperature 1.
-  - [ ] 3.4 "Let it finish" (one writer at a time, ~320ms per token, cleared on unmount / Start over / chip change) and "Start over"; Coda bobs while writing.
-  - [ ] 3.5 Parent phone "Ask them now" card: phase-driven question that slides in on change; "Asked it" toggle that resets when the lyric changes.
+- [x] 3.0 "Try it" hero demo (Song Lab lyrics + parent phone)
+  - [x] 3.1 `BrowserFrame` component (address prop, `size` for hero vs feature rows).
+  - [x] 3.2 Full-bleed pastel wallpaper section with the dot-grid canvas body.
+  - [x] 3.3 Kid's card: 3 example-prompt chips, lyric with fade-up words and blinking blank, top-3 guess bars with animated widths, italic "new line"/"the end", "It guessed the end." — all from `candidates`/`softmax`/`sample` at temperature 1.
+  - [x] 3.4 "Let it finish" (one writer at a time, ~320ms per token, cleared on unmount / Start over / chip change) and "Start over"; Coda bobs while writing.
+  - [x] 3.5 Parent phone "Ask them now" card: phase-driven question that slides in on change; "Asked it" toggle that resets when the lyric changes.
 - [ ] 4.0 Feature rows and demos
   - [ ] 4.1 `FeatureRow` (numbered label, H2, body, extra slot, "→" link, `reverse`), demo panel + browser window.
   - [ ] 4.2 Create row: segmented tablist with sliding pill in the text column; Story (3 pages, Back/Next/Start again, monster per page), Music (play/pause, 24 EQ bars, line highlight every 1.4s), Animation (Mori walk + hop paused until Play, 6-frame filmstrip, caption).

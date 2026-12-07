@@ -2,6 +2,7 @@
 
 import { NAV_LINKS, WAITLIST_COPY } from '@/lib/data/landing-content';
 import { useWaitlist } from '@/lib/context/waitlist-context';
+import { landingFontVars } from './fonts';
 
 /**
  * Landing-only nav (PRD 0007 §4.1). The shared components/nav.tsx stays as-is
@@ -12,7 +13,7 @@ export function LandingNav() {
   const { openWaitlist } = useWaitlist();
 
   return (
-    <header className="landing-nav w-full bg-lp-page/90 backdrop-blur-sm">
+    <header className={`${landingFontVars} w-full bg-lp-page/90 font-[family-name:var(--font-lp-sans)] text-lp-ink backdrop-blur-sm`}>
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 sm:py-[22px]">
         <a href="#top" className="lp-serif text-[20px] text-lp-ink no-underline sm:text-[22px]">
           Hello AI Learning

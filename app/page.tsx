@@ -7,6 +7,12 @@ import { landingFontVars } from "@/components/landing/fonts"
 import { LandingNav } from "@/components/landing/landing-nav"
 import { LandingWaitlistProvider } from "@/components/landing/landing-waitlist"
 import { LandingHero } from "@/components/landing/hero"
+import { SongLabTryIt } from "@/components/landing/song-lab-try-it"
+import { CreateRow } from "@/components/landing/create-demo"
+import { LearnRow } from "@/components/landing/zhorai-demo"
+import { ShareRow } from "@/components/landing/share-demo"
+import { WhyItMatters } from "@/components/landing/why-it-matters"
+import { ClosingCta } from "@/components/landing/closing-cta"
 import "@/components/landing/landing.css"
 
 /**
@@ -42,6 +48,14 @@ export default function Home() {
         </Suspense>
         <div className={`landing ${landingFontVars}`}>
           <LandingHero />
+          <SongLabTryIt />
+          <section id="features" className="mx-auto flex max-w-[1200px] scroll-mt-20 flex-col gap-24 px-4 pb-16 pt-6 sm:px-6 lg:gap-[120px]">
+            <CreateRow />
+            <LearnRow />
+            <ShareRow />
+          </section>
+          <WhyItMatters />
+          <ClosingCta />
         </div>
       </AppShell>
     </LandingWaitlistProvider>

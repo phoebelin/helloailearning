@@ -54,10 +54,10 @@
   - [x] 4.2 Create row: segmented tablist with sliding pill in the text column; Story (3 pages, Back/Next/Start again, monster per page), Music (play/pause, 24 EQ bars, line highlight every 1.4s), Animation (Mori walk + hop paused until Play, 6-frame filmstrip, caption).
   - [x] 4.3 Learn row: Zhorai fact chips → "Inside Zhorai's mind" panel, ask button with the three answer cases, toggling clears the answer.
   - [x] 4.4 Share row: song card, recipient chips, Send → message slides onto the phone, reply + hearts ~1.4s later, recipient change resets; timers cleared on unmount.
-- [ ] 5.0 Why it matters, value props and closing CTA
-  - [ ] 5.1 Pastel band with eyebrow, H2 and the two sourced stats.
-  - [ ] 5.2 Three raised value-prop cards with black numbered circles.
-  - [ ] 5.3 Closing CTA: four monsters (bob on hover, jump after signup), H2, shared waitlist form, small print.
+- [x] 5.0 Why it matters, value props and closing CTA
+  - [x] 5.1 Pastel band with eyebrow, H2 and the two sourced stats.
+  - [x] 5.2 Three raised value-prop cards with black numbered circles.
+  - [x] 5.3 Closing CTA: four monsters (bob on hover, jump after signup), H2, shared waitlist form, small print.
 - [ ] 6.0 Tests, QA and PR
   - [ ] 6.1 Playwright e2e `tests/e2e/landing-page.spec.ts` (API mocked); update the old homepage waitlist specs for the one-step form.
   - [ ] 6.2 `npm run lint`, `npm test`, `npx tsc --noEmit`, `npm run build` pass.

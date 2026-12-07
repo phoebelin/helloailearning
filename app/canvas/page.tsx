@@ -18,6 +18,7 @@ import { ZhoraiCorner } from '@/components/canvas/zhorai-corner';
 import { ZhoraiPanel } from '@/components/canvas/zhorai-panel';
 import { CanvasToolbar } from '@/components/canvas/canvas-toolbar';
 import { isLessonId } from '@/lib/data/lessons';
+import { useBlockHistoryGestures } from '@/lib/canvas/use-block-history-gestures';
 
 /** `/canvas?lesson=<id>` (from the /courses library or an old /lessons URL) opens that lesson as a card. */
 function useLessonFromUrl() {
@@ -40,6 +41,8 @@ function CanvasScreen() {
   const { cards, expandedCardId, isHydrated } = useCanvas();
   const expanded = cards.find((c) => c.id === expandedCardId);
   useLessonFromUrl();
+  // A sideways trackpad swipe pans the canvas; it must not go back/forward a page.
+  useBlockHistoryGestures();
 
   return (
     <main className="fixed inset-0 overflow-hidden" data-testid="canvas-root" data-hydrated={isHydrated || undefined}>

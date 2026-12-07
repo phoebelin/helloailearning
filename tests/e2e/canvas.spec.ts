@@ -107,6 +107,105 @@ test.describe('Canvas', () => {
     await expect(page.locator('[data-testid="lesson-card"][data-lesson="mori"]')).toBeVisible();
   });
 
+  test('back/forward gestures are blocked so they never interrupt a pan', async ({ page }) => {
+    await expect(page.getByTestId('canvas-menu')).toBeVisible({ timeout: 10_000 });
+    const result = await page.evaluate(() => {
+      const fire = (el: Element, init: WheelEventInit) => {
+        const e = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
+        el.dispatchEvent(e);
+        return e.defaultPrevented;
+      };
+      const board = document.querySelector('[data-testid="canvas-board"]')!;
+      const menu = document.querySelector('[data-testid="canvas-menu"]')!;
+      const mouseBack = new MouseEvent('mouseup', { bubbles: true, cancelable: true, button: 3 });
+      document.body.dispatchEvent(mouseBack);
+      return {
+        overscroll: getComputedStyle(document.documentElement).overscrollBehaviorX,
+        sidewaysOnBoard: fire(board, { deltaX: -80 }),
+        // Off the board (e.g. over Zhorai's menu), a sideways swipe is still not a page swipe.
+        sidewaysOnMenu: fire(menu, { deltaX: -80 }),
+        // Ordinary vertical scrolling over the menu is left alone.
+        verticalOnMenu: fire(menu, { deltaY: 80 }),
+        mouseBack: mouseBack.defaultPrevented,
+      };
+    });
+    expect(result).toEqual({
+      overscroll: 'none',
+      sidewaysOnBoard: true,
+      sidewaysOnMenu: true,
+      verticalOnMenu: false,
+      mouseBack: true,
+    });
+    // Leaving the canvas gives the rest of the site its normal gestures back.
+    await page.goto('/courses');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorX)).toBe('auto');
+  });
+
+  test('panning never locks: native drags, stuck regions and lost pointers', async ({ page }) => {
+    await expect(page.getByTestId('canvas-menu')).toBeVisible({ timeout: 10_000 });
+    await page.getByTestId('menu-choice-create-song').click();
+    await page.getByLabel('What should your song be about?').fill('trees dancing');
+    await page.getByTestId('song-input-card').getByRole('button', { name: 'Create', exact: true }).dispatchEvent('click');
+    await expect(page.getByTestId('song-ready-card')).toBeVisible();
+    const transform = () => page.locator('[data-canvas-layer]').evaluate((el) => (el as HTMLElement).style.transform);
+
+    // A native drag (of selected text or an image) would cancel the pan: it is blocked.
+    const dragBlocked = await page.getByTestId('song-lyrics-preview').evaluate((el) => {
+      const e = new DragEvent('dragstart', { bubbles: true, cancelable: true });
+      el.dispatchEvent(e);
+      return e.defaultPrevented;
+    });
+    expect(dragBlocked).toBe(true);
+
+    // Two-finger scrolling over the (short, unscrollable) lyrics still pans the canvas.
+    const lyrics = (await page.getByTestId('song-lyrics-preview').boundingBox())!;
+    let before = await transform();
+    await page.mouse.move(lyrics.x + 10, lyrics.y + 5);
+    await page.mouse.wheel(0, 120);
+    await expect.poll(transform).not.toBe(before);
+
+    // A pan that loses its pointer (window switch) doesn't stay stuck to the mouse.
+    await page.mouse.move(200, 600);
+    await page.mouse.down();
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    before = await transform();
+    await page.mouse.move(400, 700);
+    expect(await transform()).toBe(before);
+    await page.mouse.up();
+    // ...and the next pan works normally.
+    await page.mouse.move(200, 600);
+    await page.mouse.down();
+    await page.mouse.move(300, 650, { steps: 4 });
+    await page.mouse.up();
+    expect(await transform()).not.toBe(before);
+  });
+
+  test('zooming out far enough always shows every card', async ({ page }) => {
+    await expect(page.getByTestId('canvas-menu')).toBeVisible({ timeout: 10_000 });
+    await page.getByTestId('menu-choice-create-story').click();
+    const card = page.getByTestId('canvas-card-story');
+    await expect(card).toBeVisible();
+    // Pan far away, so the card is way off screen even at the usual zoom-out limit.
+    await page.mouse.move(700, 450);
+    for (let i = 0; i < 5; i++) await page.mouse.wheel(4000, 3000);
+    await expect(card).not.toBeInViewport();
+    // Zooming out only zooms (the screen centre stays put, no panning to the cards)...
+    const centre = () =>
+      page.locator('[data-canvas-layer]').evaluate((el) => {
+        const m = (el as HTMLElement).style.transform.match(/translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([\d.e-]+)\)/)!;
+        const [x, y, z] = m.slice(1).map(Number);
+        const b = el.parentElement!.getBoundingClientRect();
+        return [(b.width / 2 - x) / z, (b.height / 2 - y) / z];
+      });
+    const start = await centre();
+    for (let i = 0; i < 30; i++) await page.getByRole('button', { name: 'Zoom out' }).click();
+    const end = await centre();
+    expect(Math.abs(end[0] - start[0])).toBeLessThan(start[0] === 0 ? 1 : Math.abs(start[0]) * 0.01 + 1);
+    expect(Math.abs(end[1] - start[1])).toBeLessThan(Math.abs(start[1]) * 0.01 + 1);
+    // ...but goes far enough that the card shrinks into view.
+    await expect(card).toBeInViewport({ ratio: 0.99 });
+  });
+
   test('the /courses library opens lessons on the canvas', async ({ page }) => {
     await page.goto('/courses');
     await page.getByText('How machines update understanding with Pippy').click();

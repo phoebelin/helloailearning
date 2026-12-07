@@ -38,9 +38,10 @@ import {
   localCanvasStore,
   MAX_ZOOM,
   MIN_ZOOM,
+  ABSOLUTE_MIN_ZOOM,
   type CanvasStore,
 } from '@/lib/canvas/canvas-storage';
-import { cardRects, CARD_SIZE, findFreeSpot, placeNewCard, viewportToReveal, type Rect, type Size } from '@/lib/canvas/placement';
+import { cardRects, CARD_SIZE, findFreeSpot, boundsOf, zoomToSeeAll, placeNewCard, viewportToReveal, type Rect, type Size } from '@/lib/canvas/placement';
 import { base64ToBlob, clearAllAudio, deleteAudio, putAudio } from '@/lib/canvas/audio-store';
 import { FRIENDLY_ERRORS, MENU_CHOICES, STORY_ERRORS, ZHORAI_LINES } from '@/lib/data/canvas-content';
 import { LESSONS, type LessonId } from '@/lib/data/lessons';
@@ -309,18 +310,21 @@ export function CanvasProvider({
   }, [cancelViewportAnimation]);
 
   const zoomBy = useCallback((factor: number, anchor?: { x: number; y: number }) => {
+    const board = boardSizeRef.current;
+    const a = anchor ?? { x: board.width / 2, y: board.height / 2 };
     cancelViewportAnimation();
-    setState((s) => {
-      const { width, height } = boardSizeRef.current;
-      const a = anchor ?? { x: width / 2, y: height / 2 };
-      const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, s.viewport.zoom * factor));
-      const k = zoom / s.viewport.zoom;
-      return {
-        ...s,
-        viewport: { zoom, x: a.x - (a.x - s.viewport.x) * k, y: a.y - (a.y - s.viewport.y) * k },
-      };
+    setState((st) => {
+      const vp = st.viewport;
+      // Zooming out goes past the usual limit when cards are off screen, until
+      // they shrink into view around the zoom point. It never pans by itself.
+      const box = boundsOf(cardRects(st.cards, sizeOf));
+      const needed = box ? zoomToSeeAll(box, vp, a, board) : MIN_ZOOM;
+      const floor = Math.max(ABSOLUTE_MIN_ZOOM, Math.min(MIN_ZOOM, needed, vp.zoom));
+      const zoom = Math.min(MAX_ZOOM, Math.max(floor, vp.zoom * factor));
+      const k = zoom / vp.zoom;
+      return { ...st, viewport: { zoom, x: a.x - (a.x - vp.x) * k, y: a.y - (a.y - vp.y) * k } };
     });
-  }, [cancelViewportAnimation]);
+  }, [cancelViewportAnimation, sizeOf]);
 
   const resetView = useCallback(() => {
     cancelViewportAnimation();

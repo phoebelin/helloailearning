@@ -5,7 +5,7 @@ import {
   MAX_ZOOM,
   parseCanvasState,
 } from '../canvas-storage';
-import { CARD_GAP, CARD_SIZE, findFreeSpot, overlaps, placeNewCard, viewportToReveal } from '../placement';
+import { boundsOf, CARD_GAP, CARD_SIZE, findFreeSpot, isRectVisible, overlaps, zoomToSeeAll, placeNewCard, viewportToReveal } from '../placement';
 import type { CanvasState, SongCard } from '@/types/canvas';
 import { FRIENDLY_ERRORS } from '@/lib/data/canvas-content';
 
@@ -111,6 +111,25 @@ describe('placement', () => {
     const tall = songCard({ id: 'a', x: 0, y: 0, createdAt: 1 });
     const sizeOf = () => ({ width: 2400, height: 1500 });
     expect(placeNewCard('song', [tall], vp, board, sizeOf)).toEqual({ x: 2400 + CARD_GAP, y: 0 });
+  });
+
+  it('knows how far to zoom out around a point before every card is on screen', () => {
+    const rects = [
+      { x: -5000, y: 0, width: 400, height: 300 },
+      { x: 8000, y: 3000, width: 2400, height: 1500 },
+    ];
+    const box = boundsOf(rects)!;
+    // Panned far away from every card.
+    const view = { x: -40000, y: -30000, zoom: 1 };
+    const anchor = { x: 300, y: 200 };
+    const zoom = zoomToSeeAll(box, view, anchor, board);
+    expect(zoom).toBeLessThan(0.1);
+    // Zooming around the anchor (no panning) to that zoom shows them all.
+    const k = zoom / view.zoom;
+    const after = { zoom, x: anchor.x - (anchor.x - view.x) * k, y: anchor.y - (anchor.y - view.y) * k };
+    expect(isRectVisible(box, after, board)).toBe(true);
+    // Already in view: no need to go past the usual limit.
+    expect(zoomToSeeAll({ x: 100, y: 100, width: 100, height: 100 }, { x: 0, y: 0, zoom: 1 }, anchor, board)).toBeGreaterThan(1);
   });
 
   it('finds the first free spot along a row of cards', () => {

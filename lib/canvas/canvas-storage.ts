@@ -15,7 +15,10 @@ import { FRIENDLY_ERRORS, STORY_ERRORS } from '@/lib/data/canvas-content';
 export const CANVAS_STORAGE_KEY = 'hal-canvas-v1';
 
 export const DEFAULT_VIEWPORT: Viewport = { x: 0, y: 0, zoom: 1 };
+/** The usual zoom-out limit; it goes further only as far as needed to show every card. */
 export const MIN_ZOOM = 0.25;
+/** Hard floor (a canvas spread very wide can need this to fit on screen). */
+export const ABSOLUTE_MIN_ZOOM = 0.002;
 export const MAX_ZOOM = 2.5;
 
 export function createEmptyCanvasState(): CanvasState {
@@ -40,7 +43,7 @@ function isFiniteNumber(v: unknown): v is number {
 }
 
 function clampZoom(zoom: number): number {
-  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+  return Math.min(MAX_ZOOM, Math.max(ABSOLUTE_MIN_ZOOM, zoom));
 }
 
 /**

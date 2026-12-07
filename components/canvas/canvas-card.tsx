@@ -64,6 +64,16 @@ export function CanvasCardFrame({
     moveCard(card.id, Math.round(d.cx + dx), Math.round(d.cy + dy));
   };
 
+  // A drag must never outlive its pointer (window switch, context menu).
+  useEffect(() => {
+    const reset = () => {
+      drag.current = null;
+      setIsDragging(false);
+    };
+    window.addEventListener('blur', reset);
+    return () => window.removeEventListener('blur', reset);
+  }, []);
+
   const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
@@ -89,6 +99,9 @@ export function CanvasCardFrame({
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
+      // No text selection or native drag while moving a card (they cancel the pointer).
+      onMouseDown={(e) => drag.current && e.preventDefault()}
       className="canvas-card-pop"
       style={{
         position: 'absolute',

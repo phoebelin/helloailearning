@@ -111,3 +111,39 @@ export function viewportToReveal(
     y: Math.round(targetCy - (card.y + size.height / 2) * viewport.zoom),
   };
 }
+
+/** Bounding box of every card, or null with no cards. */
+export function boundsOf(rects: Rect[]): Rect | null {
+  if (!rects.length) return null;
+  const x = Math.min(...rects.map((r) => r.x));
+  const y = Math.min(...rects.map((r) => r.y));
+  const right = Math.max(...rects.map((r) => r.x + r.width));
+  const bottom = Math.max(...rects.map((r) => r.y + r.height));
+  return { x, y, width: right - x, height: bottom - y };
+}
+
+/** True when a world rectangle is entirely on screen at this viewport. */
+export function isRectVisible(rect: Rect, viewport: Viewport, boardSize: Size): boolean {
+  const left = rect.x * viewport.zoom + viewport.x;
+  const top = rect.y * viewport.zoom + viewport.y;
+  return left >= 0 && top >= 0 && left + rect.width * viewport.zoom <= boardSize.width && top + rect.height * viewport.zoom <= boardSize.height;
+}
+
+/**
+ * How far zoom can go when zooming around a screen point `anchor` before every
+ * card is on screen (with `margin` px to spare). Zooming keeps the world point
+ * under the anchor fixed, so the view never jumps: everything simply shrinks
+ * toward the anchor until the cards come into view. Infinity when they already fit.
+ */
+export function zoomToSeeAll(box: Rect, viewport: Viewport, anchor: { x: number; y: number }, boardSize: Size, margin = 40): number {
+  const wx = (anchor.x - viewport.x) / viewport.zoom;
+  const wy = (anchor.y - viewport.y) / viewport.zoom;
+  // Keep the margin smaller than the gap to the edge, so an anchor at an edge still works.
+  const room = (gap: number) => Math.max(1, gap - Math.min(margin, gap / 2));
+  let zoom = Infinity;
+  if (box.x < wx) zoom = Math.min(zoom, room(anchor.x) / (wx - box.x));
+  if (box.x + box.width > wx) zoom = Math.min(zoom, room(boardSize.width - anchor.x) / (box.x + box.width - wx));
+  if (box.y < wy) zoom = Math.min(zoom, room(anchor.y) / (wy - box.y));
+  if (box.y + box.height > wy) zoom = Math.min(zoom, room(boardSize.height - anchor.y) / (box.y + box.height - wy));
+  return zoom;
+}

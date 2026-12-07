@@ -10,6 +10,16 @@ import React, { useEffect, useRef } from 'react';
 import { useCanvas } from '@/lib/context/canvas-context';
 
 const GRID = 24;
+/** Dots closer than this (screen px) are thinned out, so a far zoom-out stays readable. */
+const MIN_GRID_PX = 12;
+
+/** True when a scrollable region inside a card can still scroll in the wheel's direction. */
+function canScrollWithin(el: HTMLElement, dx: number, dy: number): boolean {
+  const maxY = el.scrollHeight - el.clientHeight;
+  const maxX = el.scrollWidth - el.clientWidth;
+  if (Math.abs(dy) >= Math.abs(dx)) return dy < 0 ? el.scrollTop > 0 : el.scrollTop < maxY - 1;
+  return dx < 0 ? el.scrollLeft > 0 : el.scrollLeft < maxX - 1;
+}
 /** Controls (and drag handles) inside a pannable group keep their own pointer behaviour. */
 const PAN_EXCLUDE = 'input, textarea, button, select, a, label, [role="slider"], [data-no-drag], [data-drag-handle]';
 
@@ -40,7 +50,10 @@ export function CanvasBoard({ children }: { children: React.ReactNode }) {
       const isZoom = e.ctrlKey || e.metaKey;
       // Let scrollable regions inside cards (e.g. lyrics) scroll normally.
       const target = e.target as HTMLElement;
-      if (!isZoom && target.closest('[data-canvas-scroll]')) return;
+      // ...but only while they can actually scroll; at their end the wheel pans the canvas
+      // again instead of being swallowed (which felt like the pan had locked).
+      const scroller = target.closest<HTMLElement>('[data-canvas-scroll]');
+      if (!isZoom && scroller && canScrollWithin(scroller, e.deltaX, e.deltaY)) return;
       e.preventDefault();
 
       // Normalise line/page deltas (some mice) to pixels.
@@ -111,7 +124,26 @@ export function CanvasBoard({ children }: { children: React.ReactNode }) {
     if (pan.current?.pointerId === e.pointerId) pan.current = null;
   };
 
-  const gridSize = GRID * viewport.zoom;
+  // While a pan is starting, stop the browser from selecting text or beginning a native
+  // drag of text/images: a native drag cancels the pointer and the pan seems to lock.
+  const onMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (pan.current) {
+      e.preventDefault();
+      window.getSelection()?.removeAllRanges();
+    }
+  };
+
+  // A pan must never outlive its pointer (lost capture, window switch, context menu).
+  useEffect(() => {
+    const reset = () => {
+      pan.current = null;
+    };
+    window.addEventListener('blur', reset);
+    return () => window.removeEventListener('blur', reset);
+  }, []);
+
+  let gridSize = GRID * viewport.zoom;
+  while (gridSize < MIN_GRID_PX) gridSize *= 2;
 
   return (
     <div
@@ -121,6 +153,9 @@ export function CanvasBoard({ children }: { children: React.ReactNode }) {
       onPointerMove={onPointerMove}
       onPointerUp={endPan}
       onPointerCancel={endPan}
+      onLostPointerCapture={endPan}
+      onMouseDown={onMouseDown}
+      onDragStart={(e) => e.preventDefault()}
       style={{
         position: 'absolute',
         inset: 0,

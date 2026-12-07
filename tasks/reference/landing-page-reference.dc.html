@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kitchen Table v4</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&amp;family=Figtree:wght@400..800&amp;family=Caveat:wght@500..700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAFAF7}
+a{color:#1B1B1F}a:hover{color:#000000}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fadeup{animation:fadeup .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slidein{0%{transform:translateY(18px) scale(.97);opacity:0}100%{transform:none;opacity:1}}
+.slidein{animation:slidein .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-4deg)}}
+.bob{animation:bob .9s ease-in-out infinite}
+.hoverbob:hover{animation:bob .7s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.blank{animation:blink 1.1s steps(2) infinite}
+.bar{transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.guess{transition:transform .15s, background-color .2s, border-color .2s;cursor:pointer}
+.guess:hover{transform:translateX(3px);border-color:#1B1B1F}
+.guess:active{transform:scale(.98)}
+.chip{transition:transform .15s, background-color .2s, color .2s;cursor:pointer}
+.chip:hover{transform:translateY(-2px)}
+.chip:active{transform:scale(.95)}
+.press{transition:transform .12s, box-shadow .12s}
+.press:hover{transform:translateY(-2px)}
+.press:active{transform:translateY(1px) scale(.98)}
+.flipwrap{perspective:1200px}
+.flipper{position:relative;transition:transform .6s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{transform:rotateY(180deg)}
+.flipwrap:hover .flipper{box-shadow:none}
+.flipwrap:hover .mon{transform:translateY(-6px) rotate(-5deg)}
+.mon{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
+.pop{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+input[type=range]{accent-color:#1B1B1F}
+@keyframes eqb{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.eq{transform-origin:50% 100%;animation:eqb .5s ease-in-out infinite alternate}
+@keyframes walk{from{transform:translateX(-130px)}to{transform:translateX(100%)}}
+.walk{animation:walk 5s linear infinite}
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.hop{animation:hop .35s ease-in-out infinite alternate}
+.lyric{transition:color .3s, transform .3s}
+.pill{transition:left .35s cubic-bezier(.3,1.4,.5,1)}
+.seg{transition:color .25s}
+@keyframes heart{0%{transform:translateY(0) scale(.4);opacity:0}20%{opacity:1;transform:translateY(-6px) scale(1.1)}100%{transform:translateY(-60px) scale(.9);opacity:0}}
+.heart{animation:heart 1.4s ease-out both}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="background: #FAFAF7; color: #1B1B1F; font-family: 'Figtree', system-ui, sans-serif; min-height: 100vh">
+
+  <!-- NAV -->
+  <header style="max-width: 1200px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+    <a href="#top" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1B1B1F">
+      <span style="font-family: 'Young Serif', serif; font-size: 22px">Hello AI Learning</span>
+    </a>
+    <nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px; font-size: 15px; font-weight: 600">
+      <a href="#try" style="text-decoration: none; color: #1B1B1F">Try it</a>
+      <a href="#impact" style="text-decoration: none; color: #1B1B1F">Why it matters</a>
+      <a href="#features" style="text-decoration: none; color: #1B1B1F">How it works</a>
+      <a href="#join" class="press" style="text-decoration: none; background: #1B1B1F; color: #FAFAF7; padding: 12px 22px; border-radius: 14px">Join the waitlist</a>
+    </nav>
+  </header>
+
+  <!-- 1 · HERO + TRY IT -->
+  <section id="top" style="max-width: 1200px; margin: 0 auto; padding: 56px 24px 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px">
+    <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 30px; color: #1B1B1F; transform: rotate(-2deg)">for parents &amp; kids, side by side</p>
+    <h1 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(44px, 6vw, 84px); line-height: 1.02; letter-spacing: -0.02em; max-width: 960px">The AI project you'll actually do <span style="background: linear-gradient(transparent 60%, #F7D774 60%)">together.</span></h1>
+    <p style="margin: 0; font-size: 20px; line-height: 1.55; color: #55555E; max-width: 660px">Make a song, a story or a film with your kid. Then explore how the AI created it together.</p>
+    <sc-if value="{{ notJoined }}" hint-placeholder-val="{{ true }}">
+      <form onSubmit="{{ submit }}" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; max-width: 580px; margin-top: 6px; background: #FFFFFF; padding: 8px; border-radius: 20px; border: 1.5px solid #DCD9D2; box-shadow: 0 10px 0 #E6E3DC">
+        <label for="v2-hero-email" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Parent email</label>
+        <input id="v2-hero-email" type="email" placeholder="Parent email" style="flex: 1 1 240px; min-width: 0; height: 60px; padding: 0 18px; border: 0; border-radius: 14px; background: #FFFFFF; font: inherit; font-size: 17px">
+        <button type="submit" class="press" style="height: 60px; padding: 0 30px; border: 0; border-radius: 14px; background: #1B1B1F; color: #FAFAF7; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Join the waitlist</button>
+      </form>
+    </sc-if>
+    <sc-if value="{{ joined }}" hint-placeholder-val="{{ false }}">
+      <p class="pop" style="margin: 6px 0 0; font-family: 'Caveat', cursive; font-size: 34px; color: #1B1B1F">You're on the list. See you at the table.</p>
+    </sc-if>
+    <p style="margin: 0; font-size: 14px; color: #55555E">Free for your family's first projects · For parents and guardians</p>
+  </section>
+
+  <section id="try" aria-label="Try Song Lab" style="margin: 24px 0 104px; padding: 88px 24px; background-color: #EEE9F6; background-image: radial-gradient(60% 70% at 12% 18%, #FFD9C9 0%, rgba(255,217,201,0) 70%), radial-gradient(55% 65% at 88% 22%, #CFE3F7 0%, rgba(207,227,247,0) 70%), radial-gradient(60% 60% at 78% 92%, #D6EEDC 0%, rgba(214,238,220,0) 70%), radial-gradient(50% 55% at 18% 95%, #FBEBB8 0%, rgba(251,235,184,0) 70%)">
+    <div style="max-width: 1120px; margin: 0 auto; position: relative">
+      <div style="position: relative; background: #FFFFFF; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 60px rgba(27,27,31,.18)">
+        <div style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #ECEAE4; background: #FBFAF7">
+          <span aria-hidden="true" style="display: flex; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 50%; background: #DCD9D2"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #DCD9D2"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #DCD9D2"></span></span>
+          <span style="flex: 1; max-width: 380px; margin: 0 auto; height: 26px; border-radius: 8px; background: #F4F2EC; font-size: 13px; color: #66666E; display: flex; align-items: center; justify-content: center">hello-ai.app/canvas/biscuits-big-day</span>
+        </div>
+    <div style="background-color: #F7F7F8; background-image: radial-gradient(circle, #D4D4D8 1.2px, transparent 1.3px); background-size: 24px 24px; padding: 48px 32px 36px; display: flex; flex-direction: column; gap: 28px; position: relative">
+      <img class="{{ codaCls }}" src="/images/coda.png" alt="" style="position: absolute; right: 28px; bottom: 16px; width: 84px">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 32px">
+        <!-- KID: Song Lab lyrics card -->
+        <div style="flex: 1 1 520px; max-width: 640px; min-width: 0; display: flex; flex-direction: column; gap: 10px; text-align: left">
+          <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 26px; color: #1B1B1F">your kid's screen</p>
+          <div style="background: #FFFFFF; border-radius: 24px; padding: 26px; box-shadow: 0 12px 0 #E6E3DC; display: flex; flex-direction: column; gap: 20px">
+
+            <!-- prompt -->
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <p style="margin: 0; font-size: 15px; font-weight: 700">1. Pick a song idea</p>
+              <div role="group" aria-label="Song idea" style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{ examples }}" as="ex" hint-placeholder-count="3">
+                  <button type="button" class="chip" onClick="{{ ex.pick }}" aria-pressed="{{ ex.on }}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid {{ ex.border }}; background: {{ ex.bg }}; color: {{ ex.fg }}; font: inherit; font-size: 14px; font-weight: 600">{{ ex.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="height: 1px; background: #ECEAE4"></div>
+
+            <!-- lyrics being written -->
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="min-height: 104px; font-family: 'Young Serif', serif; font-size: 26px; line-height: 1.45">
+                <sc-for list="{{ lines }}" as="ln" hint-placeholder-count="1">
+                  <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px">
+                    <sc-for list="{{ ln.words }}" as="wd" hint-placeholder-count="3">
+                      <span class="fadeup">{{ wd.w }}</span>
+                    </sc-for>
+                    <sc-if value="{{ ln.cur }}" hint-placeholder-val="{{ true }}">
+                      <span class="blank" aria-hidden="true" style="display: inline-block; width: 72px; border-bottom: 3px dashed #1B1B1F; transform: translateY(-4px)"></span>
+                    </sc-if>
+                  </div>
+                </sc-for>
+                <sc-if value="{{ ended }}" hint-placeholder-val="{{ false }}">
+                  <span class="pop" style="display: inline-block; margin-top: 6px; font-family: 'Caveat', cursive; font-size: 24px; color: #1B1B1F">It guessed "the end."</span>
+                </sc-if>
+              </div>
+            </div>
+
+            <!-- guesses -->
+            <sc-if value="{{ notEnded }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <p style="margin: 0; font-size: 15px; font-weight: 700">2. The AI's guesses for the next word. <span style="font-weight: 400; color: #55555E">Tap one.</span></p>
+                <sc-for list="{{ guesses }}" as="g" hint-placeholder-count="4">
+                  <button type="button" class="guess" onClick="{{ g.pick }}" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border: 1.5px solid #ECEAE4; border-radius: 12px; background: #FFFFFF; font: inherit; color: #1B1B1F; text-align: left">
+                    <span style="width: 88px; font-weight: 700; font-style: {{ g.style }}; font-size: 16px">{{ g.label }}</span>
+                    <span style="flex: 1; height: 12px; background: #F4F2EC; border-radius: 6px; overflow: hidden"><span class="bar" style="display: block; height: 100%; width: {{ g.w }}; background: {{ g.color }}; border-radius: 6px"></span></span>
+                    <span style="width: 44px; text-align: right; font-variant-numeric: tabular-nums; font-size: 15px">{{ g.pct }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <!-- controls -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+              <button type="button" class="press" onClick="{{ writeRest }}" style="height: 46px; padding: 0 18px; border: 1.5px solid #1B1B1F; border-radius: 12px; background: #FFFFFF; color: #1B1B1F; font: inherit; font-weight: 700; cursor: pointer">{{ writeLabel }}</button>
+              <button type="button" class="press" onClick="{{ startOver }}" style="height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #55555E; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline">Start over</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PARENT -->
+        <div style="flex: 0 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 10px; text-align: left">
+          <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 26px; color: #1B1B1F">your phone</p>
+          <div style="background: #1B1B1F; border-radius: 34px; padding: 14px; box-shadow: 0 12px 0 #E6E3DC">
+            <div style="background: #FFFFFF; border-radius: 24px; padding: 22px; min-height: 260px; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <img src="/images/zhorai.png" alt="" style="width: 34px">
+                <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #1B1B1F">Ask them now</span>
+              </div>
+              <sc-if value="{{ p0 }}" hint-placeholder-val="{{ true }}">
+                <div class="slidein" style="display: flex; flex-direction: column; gap: 8px">
+                  <p style="margin: 0; font-family: 'Young Serif', serif; font-size: 23px; line-height: 1.22">"Which word do you think it'll guess first?"</p>
+                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #66666E">Let them guess before they look at the bars.</p>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p1 }}" hint-placeholder-val="{{ false }}">
+                <div class="slidein" style="display: flex; flex-direction: column; gap: 8px">
+                  <p style="margin: 0; font-family: 'Young Serif', serif; font-size: 23px; line-height: 1.22">"Why do you think “{{ topWord }}” is its top guess?"</p>
+                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #66666E">It only knows what usually came next in the songs it learned from.</p>
+                </div>
+              </sc-if>
+              <sc-if value="{{ p3 }}" hint-placeholder-val="{{ false }}">
+                <div class="slidein" style="display: flex; flex-direction: column; gap: 8px">
+                  <p style="margin: 0; font-family: 'Young Serif', serif; font-size: 23px; line-height: 1.22">"Is that what you would have written? What would you change?"</p>
+                  <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #66666E">Try Start over. Same prompt, different song.</p>
+                </div>
+              </sc-if>
+              <button type="button" class="press" onClick="{{ ask }}" style="margin-top: auto; height: 44px; border: 0; border-radius: 12px; background: {{ askBg }}; color: {{ askFg }}; font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px">
+                <sc-if value="{{ asked }}" hint-placeholder-val="{{ false }}"><svg class="pop" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></sc-if>
+                {{ askLabel }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p style="margin: 0; text-align: center; font-size: 15px; color: #55555E">That's how AI writes: one guess at a time. In the app, you can open up every step of the song.</p>
+    </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · FEATURES (alternating) -->
+  <section id="features" style="max-width: 1200px; margin: 0 auto; padding: 24px 24px 64px; display: flex; flex-direction: column; gap: 120px">
+
+    <!-- ROW 1 · CREATE (text left, demo right) -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #55555E">01 · Create with AI</p>
+        <h2 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 48px); line-height: 1.06">Stories, songs and films they'll want to show off.</h2>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #55555E">Your kid brings the idea. The AI helps make it real in a minute, so the fun comes first.</p>
+        <div role="tablist" aria-label="Project type" style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #F4F2EC; border-radius: 999px; padding: 4px; max-width: 380px; margin-top: 4px">
+          <span class="pill" aria-hidden="true" style="position: absolute; top: 4px; bottom: 4px; left: {{ tabLeft }}; width: calc((100% - 8px) / 3); border-radius: 999px; background: #1B1B1F"></span>
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+            <button type="button" role="tab" class="seg" aria-selected="{{ t.on }}" onClick="{{ t.pick }}" style="position: relative; z-index: 1; height: 44px; border: 0; background: transparent; border-radius: 999px; font: inherit; font-weight: 700; font-size: 15px; color: {{ t.fg }}; cursor: pointer">{{ t.label }}</button>
+          </sc-for>
+        </div>
+        <a href="#join" style="font-weight: 700; color: #1B1B1F; text-decoration: none">See what families make →</a>
+      </div>
+      <div style="flex: 1.7 1 560px; min-width: 0; background: #F4F2EC; border-radius: 32px; padding: 40px 32px">
+        <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 48px rgba(27,27,31,.14)">
+          <div style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #ECEAE4; background: #FBFAF7">
+            <span aria-hidden="true" style="display: flex; gap: 6px"><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span></span>
+            <span style="flex: 1; max-width: 320px; margin: 0 auto; height: 24px; border-radius: 8px; background: #F4F2EC; font-size: 12px; color: #66666E; display: flex; align-items: center; justify-content: center">hello-ai.app/create</span>
+          </div>
+          <div style="padding: 24px; display: flex; flex-direction: column; gap: 20px; min-height: 420px">
+            <!-- STORY -->
+            <sc-if value="{{ isStory }}" hint-placeholder-val="{{ false }}">
+              <div class="fadeup" style="display: flex; flex-direction: column; gap: 16px">
+                <div style="display: flex; flex-wrap: wrap; border-radius: 14px; overflow: hidden; border: 1px solid #ECEAE4">
+                  <div style="flex: 1 1 240px; min-height: 240px; position: relative; background: {{ pageSky }}; overflow: hidden">
+                    <span aria-hidden="true" style="position: absolute; right: 26px; top: 22px; width: 46px; height: 46px; border-radius: 50%; background: #E6E3DC"></span>
+                    <span aria-hidden="true" style="position: absolute; left: -10%; right: -10%; bottom: -60px; height: 120px; border-radius: 50%; background: #E6E3DC"></span>
+                    <img class="pagepop" src="{{ pageImg }}" alt="{{ pageAlt }}" style="position: absolute; left: 50%; bottom: 22px; width: 110px; margin-left: -55px">
+                  </div>
+                  <div style="flex: 1 1 220px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; background: #FAFAF7">
+                    <sc-if value="{{ page0 }}" hint-placeholder-val="{{ true }}"><p class="fadeup" style="margin: 0; font-family: 'Young Serif', serif; font-size: 22px; line-height: 1.35">Pippy found a crumpled map under the couch.</p></sc-if>
+                    <sc-if value="{{ page1 }}" hint-placeholder-val="{{ false }}"><p class="fadeup" style="margin: 0; font-family: 'Young Serif', serif; font-size: 22px; line-height: 1.35">The map led to the tallest tree in the park, where Coda was humming.</p></sc-if>
+                    <sc-if value="{{ page2 }}" hint-placeholder-val="{{ false }}"><p class="fadeup" style="margin: 0; font-family: 'Young Serif', serif; font-size: 22px; line-height: 1.35">At the very top, Zhorai was waiting with a picnic. The end.</p></sc-if>
+                    <span style="font-size: 13px; color: #66666E">Page {{ pageNum }} of 3</span>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 10px">
+                  <button type="button" class="press" onClick="{{ prevPage }}" style="height: 44px; padding: 0 16px; border: 1.5px solid #DCD9D2; border-radius: 12px; background: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer">← Back</button>
+                  <button type="button" class="press" onClick="{{ nextPage }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #1B1B1F; color: #FAFAF7; font: inherit; font-weight: 700; cursor: pointer">{{ nextLabel }}</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- MUSIC -->
+            <sc-if value="{{ isMusic }}" hint-placeholder-val="{{ true }}">
+              <div class="fadeup" style="display: flex; flex-direction: column; gap: 18px">
+                <div style="display: flex; align-items: center; gap: 16px">
+                  <span style="width: 72px; height: 72px; border-radius: 16px; background: #F4F2EC; display: flex; align-items: center; justify-content: center; flex: none"><img src="/images/coda.png" alt="" style="width: 52px"></span>
+                  <div style="flex: 1; min-width: 0">
+                    <p style="margin: 0; font-family: 'Young Serif', serif; font-size: 22px">Biscuit's Big Day</p>
+                    <p style="margin: 0; font-size: 14px; color: #66666E">a happy song about my dog</p>
+                  </div>
+                  <button type="button" class="press" onClick="{{ togglePlay }}" aria-label="{{ playAria }}" style="width: 56px; height: 56px; border: 0; border-radius: 50%; background: #1B1B1F; color: #FAFAF7; cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none">
+                    <sc-if value="{{ notPlaying }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></sc-if>
+                    <sc-if value="{{ playing }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg></sc-if>
+                  </button>
+                </div>
+                <div aria-hidden="true" style="display: flex; align-items: flex-end; gap: 4px; height: 56px">
+                  <sc-for list="{{ eqBars }}" as="b" hint-placeholder-count="24">
+                    <span class="eq" style="flex: 1; height: {{ b.h }}; background: {{ b.c }}; border-radius: 3px; animation-delay: {{ b.d }}; animation-play-state: {{ eqState }}"></span>
+                  </sc-for>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px; font-family: 'Young Serif', serif; font-size: 21px; line-height: 1.4">
+                  <sc-for list="{{ lyricLines }}" as="ly" hint-placeholder-count="4">
+                    <span class="lyric" style="color: {{ ly.color }}; transform: {{ ly.tx }}">{{ ly.text }}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- ANIMATION -->
+            <sc-if value="{{ isAnim }}" hint-placeholder-val="{{ false }}">
+              <div class="fadeup" style="display: flex; flex-direction: column; gap: 16px">
+                <div style="position: relative; height: 230px; border-radius: 14px; overflow: hidden; background: #F4F2EC">
+                  <span aria-hidden="true" style="position: absolute; left: 30px; top: 24px; width: 90px; height: 28px; border-radius: 14px; background: #FFFFFF"></span>
+                  <span aria-hidden="true" style="position: absolute; left: 70px; top: 12px; width: 50px; height: 30px; border-radius: 15px; background: #FFFFFF"></span>
+                  <span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: #E6E3DC"></span>
+                  <div class="walk" style="position: absolute; left: 0; bottom: 30px; width: 100%; animation-play-state: {{ animState }}">
+                    <img class="hop" src="/images/mori-course.png" alt="Mori walking across the scene" style="width: 120px; animation-play-state: {{ animState }}">
+                  </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <button type="button" class="press" onClick="{{ toggleAnim }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: #1B1B1F; color: #FAFAF7; font: inherit; font-weight: 700; cursor: pointer">{{ animLabel }}</button>
+                  <div aria-hidden="true" style="flex: 1; display: flex; gap: 6px; overflow: hidden">
+                    <sc-for list="{{ frames }}" as="fr" hint-placeholder-count="6">
+                      <span style="flex: 1; height: 44px; border-radius: 8px; background: #F4F2EC; border: 1.5px solid #ECEAE4; position: relative; overflow: hidden"><img src="/images/mori-course.png" alt="" style="position: absolute; bottom: 4px; left: {{ fr.x }}; width: 22px"></span>
+                    </sc-for>
+                  </div>
+                </div>
+                <p style="margin: 0; font-size: 14px; color: #66666E">A film is just lots of pictures in a row. Open it up to see each one.</p>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2 · LEARN (demo left, text right) -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+      <div style="flex: 1.7 1 560px; min-width: 0; background: #F4F2EC; border-radius: 32px; padding: 40px 32px">
+        <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 48px rgba(27,27,31,.14)">
+          <div style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #ECEAE4; background: #FBFAF7">
+            <span aria-hidden="true" style="display: flex; gap: 6px"><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span></span>
+            <span style="flex: 1; max-width: 320px; margin: 0 auto; height: 24px; border-radius: 8px; background: #F4F2EC; font-size: 12px; color: #66666E; display: flex; align-items: center; justify-content: center">hello-ai.app/teach-zhorai</span>
+          </div>
+          <div style="padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; min-height: 420px">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+              <p style="margin: 0; font-size: 15px; font-weight: 700">1. Teach Zhorai about the ocean</p>
+              <sc-for list="{{ facts }}" as="f" hint-placeholder-count="4">
+                <button type="button" class="chip" onClick="{{ f.teach }}" aria-pressed="{{ f.on }}" style="min-height: 48px; padding: 0 16px; border-radius: 14px; border: 1.5px solid {{ f.border }}; background: {{ f.bg }}; color: #1B1B1F; font: inherit; font-size: 15px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: 10px">
+                  <span style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid #1B1B1F; background: {{ f.dot }}; flex: none; display: flex; align-items: center; justify-content: center; color: #FAFAF7; font-size: 13px">{{ f.mark }}</span>
+                  {{ f.text }}
+                </button>
+              </sc-for>
+              <p style="margin: 6px 0 0; font-size: 15px; font-weight: 700">2. Ask it a question</p>
+              <button type="button" class="press" onClick="{{ askZhorai }}" style="height: 48px; padding: 0 18px; border: 0; border-radius: 14px; background: #1B1B1F; color: #FAFAF7; font: inherit; font-weight: 700; cursor: pointer">"Zhorai, is a dolphin a fish?"</button>
+            </div>
+            <div style="flex: 1 1 240px; min-width: 0; background: #F4F2EC; border-radius: 18px; padding: 20px; display: flex; flex-direction: column; gap: 12px; position: relative">
+              <div style="display: flex; align-items: center; gap: 10px">
+                <img class="{{ zCls }}" src="/images/zhorai.png" alt="Zhorai" style="width: 56px">
+                <p style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase">Inside Zhorai's mind</p>
+              </div>
+              <sc-if value="{{ mindEmpty }}" hint-placeholder-val="{{ true }}">
+                <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 24px; color: #55555E">Nothing yet. It only knows what you teach it.</p>
+              </sc-if>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{ mind }}" as="m" hint-placeholder-count="0">
+                  <span class="pop" style="padding: 8px 12px; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 600">{{ m.text }}</span>
+                </sc-for>
+              </div>
+              <sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+                <div class="slidein" style="margin-top: auto; background: #1B1B1F; color: #FAFAF7; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+                  <p style="margin: 0; font-family: 'Young Serif', serif; font-size: 18px; line-height: 1.35">{{ answer }}</p>
+                  <p style="margin: 0; font-size: 13px; color: #F7D774">{{ answerNote }}</p>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #55555E">02 · Learn how AI works</p>
+        <h2 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 48px); line-height: 1.06">Open it up and see what's really inside.</h2>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #55555E">Teach an AI, then look inside its mind. Kids discover for themselves that AI only knows what it was taught.</p>
+        <a href="#join" style="font-weight: 700; color: #1B1B1F; text-decoration: none">Meet Zhorai →</a>
+      </div>
+    </div>
+
+    <!-- ROW 3 · SHARE (text left, demo right) -->
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 56px">
+      <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <p style="margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #55555E">03 · Share with family &amp; friends</p>
+        <h2 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(34px, 3.6vw, 48px); line-height: 1.06">Made for grandma. Built to be opened.</h2>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #55555E">Every creation can be shared, and every one opens up to show how it was made, so the next family wants to make their own.</p>
+        <a href="#join" style="font-weight: 700; color: #1B1B1F; text-decoration: none">How sharing works →</a>
+      </div>
+      <div style="flex: 1.7 1 560px; min-width: 0; background: #F4F2EC; border-radius: 32px; padding: 40px 32px">
+        <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 48px rgba(27,27,31,.14)">
+          <div style="height: 40px; padding: 0 14px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #ECEAE4; background: #FBFAF7">
+            <span aria-hidden="true" style="display: flex; gap: 6px"><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #DCD9D2"></span></span>
+            <span style="flex: 1; max-width: 320px; margin: 0 auto; height: 24px; border-radius: 8px; background: #F4F2EC; font-size: 12px; color: #66666E; display: flex; align-items: center; justify-content: center">hello-ai.app/share</span>
+          </div>
+          <div style="padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; min-height: 420px; align-items: flex-start">
+            <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+              <div style="border: 1.5px solid #ECEAE4; border-radius: 18px; padding: 16px; display: flex; align-items: center; gap: 14px">
+                <span style="width: 64px; height: 64px; border-radius: 14px; background: #F4F2EC; display: flex; align-items: center; justify-content: center; flex: none"><img src="/images/coda.png" alt="" style="width: 46px"></span>
+                <div>
+                  <p style="margin: 0; font-family: 'Young Serif', serif; font-size: 19px">Biscuit's Big Day</p>
+                  <p style="margin: 0; font-size: 13px; color: #66666E">Song · by Loretta &amp; Mom</p>
+                </div>
+              </div>
+              <p style="margin: 4px 0 0; font-size: 15px; font-weight: 700">Send it to</p>
+              <div role="group" aria-label="Recipient" style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{ people }}" as="pp" hint-placeholder-count="3">
+                  <button type="button" class="chip" onClick="{{ pp.pick }}" aria-pressed="{{ pp.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{ pp.border }}; background: {{ pp.bg }}; color: {{ pp.fg }}; font: inherit; font-size: 15px; font-weight: 600">{{ pp.label }}</button>
+                </sc-for>
+              </div>
+              <button type="button" class="press" onClick="{{ send }}" style="height: 50px; border: 0; border-radius: 14px; background: #1B1B1F; color: #FAFAF7; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4z"></path></svg>
+                {{ sendLabel }}
+              </button>
+            </div>
+            <div style="flex: 0 1 230px; min-width: 0; background: #1B1B1F; border-radius: 30px; padding: 10px">
+              <div style="background: #F4F2EC; border-radius: 22px; min-height: 340px; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px">
+                <p style="margin: 0; text-align: center; font-size: 12px; font-weight: 700; color: #66666E">{{ phoneTitle }}</p>
+                <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+                  <p style="margin: auto 0; text-align: center; font-family: 'Caveat', cursive; font-size: 22px; color: #66666E">waiting for something lovely…</p>
+                </sc-if>
+                <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+                  <div class="slidein" style="background: #FFFFFF; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+                    <p style="margin: 0; font-size: 13px; font-weight: 700">Loretta sent you a song</p>
+                    <div style="display: flex; align-items: center; gap: 8px; background: #F4F2EC; border-radius: 10px; padding: 8px">
+                      <img src="/images/coda.png" alt="" style="width: 30px">
+                      <span style="font-size: 13px; font-weight: 600">Biscuit's Big Day</span>
+                    </div>
+                    <span style="font-size: 12px; font-weight: 700; text-decoration: underline">Open it up to see how it was made</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ replied }}" hint-placeholder-val="{{ false }}">
+                  <div class="slidein" style="align-self: flex-end; max-width: 88%; background: #1B1B1F; color: #FAFAF7; border-radius: 16px 16px 4px 16px; padding: 10px 12px; font-size: 13px; line-height: 1.4">{{ reply }}</div>
+                  <div aria-hidden="true" style="align-self: flex-end; position: relative; width: 60px; height: 20px">
+                    <svg class="heart" width="18" height="18" viewBox="0 0 24 24" fill="#1B1B1F" style="position: absolute; left: 0"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"></path></svg>
+                    <svg class="heart" width="14" height="14" viewBox="0 0 24 24" fill="#D6D3CC" style="position: absolute; left: 20px; animation-delay: .15s"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"></path></svg>
+                    <svg class="heart" width="12" height="12" viewBox="0 0 24 24" fill="#1B1B1F" style="position: absolute; left: 38px; animation-delay: .3s"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"></path></svg>
+                  </div>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · VALUE PROP -->
+  <section id="impact">
+    <div style="background-color: #EEE9F6; background-image: radial-gradient(60% 80% at 10% 20%, #FFD9C9 0%, rgba(255,217,201,0) 70%), radial-gradient(55% 80% at 90% 30%, #CFE3F7 0%, rgba(207,227,247,0) 70%), radial-gradient(60% 80% at 70% 100%, #D6EEDC 0%, rgba(214,238,220,0) 70%); color: #1B1B1F">
+      <div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 40px">
+        <div style="flex: 2 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <p style="margin: 0; font-family: 'Caveat', cursive; font-size: 28px; color: #1B1B1F">why it matters</p>
+          <h2 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(34px, 4vw, 48px); line-height: 1.06">To a kid, AI is magic. Magic doesn't build a mind.</h2>
+        </div>
+        <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px; border-left: 1px solid rgba(27,27,31,.18); padding-left: 24px">
+          <span style="font-family: 'Young Serif', serif; font-size: 80px; line-height: 1; color: #1B1B1F">30%</span>
+          <span style="font-size: 16px; line-height: 1.45; color: #3D3D45">of K-12 kids already use AI. Most have no idea how it works.</span>
+          <a href="https://edpolicyinca.org/newsroom/urgent-need-update-district-policies-student-use-artificial-intelligence-education" style="font-size: 13px; color: #55555E">PACE</a>
+        </div>
+        <div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px; border-left: 1px solid rgba(27,27,31,.18); padding-left: 24px">
+          <span style="font-family: 'Young Serif', serif; font-size: 80px; line-height: 1; color: #1B1B1F">88%</span>
+          <span style="font-size: 16px; line-height: 1.45; color: #3D3D45">of parents say AI will be necessary for their child's future.</span>
+          <a href="https://www.zdnet.com/article/88-of-us-parents-see-ai-as-essential-to-their-childrens-education-survey/" style="font-size: 13px; color: #55555E">ZDNet</a>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="max-width: 1200px; margin: 0 auto; padding: 80px 24px 104px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+        <div style="background: #FFFFFF; border-radius: 28px; padding: 36px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(27,27,31,.06), 0 12px 32px rgba(27,27,31,.06)">
+          <span style="width: 56px; height: 56px; border-radius: 50%; background: #1B1B1F; color: #FAFAF7; font-family: 'Young Serif', serif; font-weight: 400; font-size: 26px; display: flex; align-items: center; justify-content: center">1</span>
+          <h3 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: 30px">Kids make real things</h3>
+          <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #55555E">Songs, stories and films they're proud to share. Not worksheets.</p>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 28px; padding: 36px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(27,27,31,.06), 0 12px 32px rgba(27,27,31,.06)">
+          <span style="width: 56px; height: 56px; border-radius: 50%; background: #1B1B1F; color: #FAFAF7; font-family: 'Young Serif', serif; font-weight: 400; font-size: 26px; display: flex; align-items: center; justify-content: center">2</span>
+          <h3 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: 30px">Every creation opens up</h3>
+          <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #55555E">They see how the AI made it, one guess at a time, and learn to ask "is that right?"</p>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 28px; padding: 36px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 1px 2px rgba(27,27,31,.06), 0 12px 32px rgba(27,27,31,.06)">
+          <span style="width: 56px; height: 56px; border-radius: 50%; background: #1B1B1F; color: #FAFAF7; font-family: 'Young Serif', serif; font-weight: 400; font-size: 26px; display: flex; align-items: center; justify-content: center">3</span>
+          <h3 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: 30px">You do it together</h3>
+          <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #55555E">Prompts on your screen help you ask the right question at the right moment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- CTA -->
+  <section id="join">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 104px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px">
+      <div style="display: flex; gap: 8px; align-items: flex-end">
+        <img class="{{ jumpCls }}" src="/images/pippy.png" alt="" style="width: 58px">
+        <img class="{{ jumpCls }}" src="/images/zhorai.png" alt="" style="width: 66px; animation-delay: .1s">
+        <img class="{{ jumpCls }}" src="/images/coda.png" alt="" style="width: 72px; animation-delay: .2s">
+        <img class="{{ jumpCls }}" src="/images/mori-course.png" alt="" style="width: 80px; animation-delay: .3s">
+      </div>
+      <h2 style="margin: 0; font-family: 'Young Serif', serif; font-weight: 400; font-size: clamp(36px, 5vw, 64px); line-height: 1.02; max-width: 780px">Make your first thing together.</h2>
+      <sc-if value="{{ notJoined }}" hint-placeholder-val="{{ true }}">
+        <form onSubmit="{{ submit }}" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; max-width: 520px">
+          <label for="v2-email" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Parent email</label>
+          <input id="v2-email" type="email" placeholder="Parent email" style="flex: 1 1 240px; min-width: 0; height: 56px; padding: 0 18px; border: 1.5px solid #DCD9D2; border-radius: 14px; background: #FFFFFF; font: inherit; font-size: 16px">
+          <button type="submit" class="press" style="height: 56px; padding: 0 26px; border: 0; border-radius: 14px; background: #1B1B1F; color: #FAFAF7; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Join the waitlist</button>
+        </form>
+      </sc-if>
+      <sc-if value="{{ joined }}" hint-placeholder-val="{{ false }}">
+        <p class="pop" style="margin: 0; font-family: 'Caveat', cursive; font-size: 36px; color: #1B1B1F">You're on the list. See you at the table.</p>
+      </sc-if>
+      <p style="margin: 0; font-size: 14px; color: #55555E">Free for your family's first projects · For parents and guardians · <a href="#privacy">Privacy policy</a></p>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5800}}'>
+var NL = '\n';
+var END = '(end)';
+var TOPICS = {
+  dog: { label: 'your dog', re: /\b(dog|dogs|puppy|puppies|pup|pet)\b/i, start: 'my:3 little:1.5 oh:1.2', words: {
+    my: 'dog:3 puppy:1.5 best:1.2', little: 'dog:2.5 puppy:2', oh: 'my:2.5', dog: 'runs:2.5 loves:2 barks:1.5', puppy: 'runs:2 barks:2', best: 'friend:3', friend: 'NL:3', runs: 'in:2.2 around:1.6 NL:1', barks: 'at:2.5 NL:1', loves: 'the:2 to:1.5', at: 'the:2.5 me:1.5', in: 'the:3', around: 'the:3', to: 'run:2.5 play:2', run: 'NL:2 around:1.5', play: 'NL:2 all:1', the: 'park:2.6 ball:1.8 sun:1.5', park: 'NL:3', sun: 'NL:3', ball: 'NL:3', me: 'NL:3', all: 'day:3', day: 'NL:3' } },
+  ocean: { label: 'the ocean', re: /\b(ocean|sea|beach|waves?|fish|whales?|boat)\b/i, start: 'the:2.5 waves:1.5 deep:1', words: {
+    the: 'waves:2.5 sea:2 fish:1.5 moon:1', waves: 'roll:2.5 crash:1.8 sing:1', sea: 'is:2 sings:1.5', fish: 'swim:2.5 dance:1.5', moon: 'shines:2.5', roll: 'in:2 NL:1.5', crash: 'on:2.5 NL:1', sing: 'to:2 NL:1.5', sings: 'to:2 NL:1.5', swim: 'in:2 NL:1.5', dance: 'in:2 NL:1.5', shines: 'on:2.5', is: 'blue:2.5 deep:2', blue: 'NL:3', deep: 'blue:2 sea:2 NL:1', in: 'the:3', on: 'the:3', to: 'me:2.5 the:1.5', me: 'NL:3' } },
+  party: { label: 'a birthday party', re: /\b(birthday|party|cake|celebrat\w*)\b/i, start: "happy:3 let's:1.8 today:1", words: {
+    happy: 'birthday:3.5 day:1', birthday: 'to:2.5 cake:1.5 NL:1', to: 'you:3', you: 'NL:3', "let's": 'dance:2.5 sing:2 play:1.5', dance: 'all:2 NL:1.5', sing: 'out:2 NL:1.5', play: 'all:2 NL:1.5', out: 'loud:3', loud: 'NL:3', all: 'night:2 day:2', night: 'NL:3', day: 'NL:3', today: 'is:3', is: 'your:2.5 the:1.5', your: 'day:3', the: 'cake:2 best:2', cake: 'NL:2 is:1.5', best: 'day:3' } },
+  any: { label: 'anything (no topic it knows)', re: /$^/, start: 'we:2 the:1.8 i:1.5', words: {
+    we: 'sing:2.5 dance:2 play:1.5', i: 'love:2.5 sing:1.5', love: 'the:2 you:2', the: 'sun:2 day:2 song:1.5', sing: 'all:2 NL:1.5 together:1.5', dance: 'all:2 NL:1.5', play: 'all:2 NL:1.5', all: 'day:3', together: 'NL:3', day: 'NL:3', sun: 'NL:3', song: 'NL:3', you: 'NL:3' } }
+};
+var TABS = [{ id: 'story', label: 'Story' }, { id: 'music', label: 'Music' }, { id: 'anim', label: 'Animation' }];
+var PAGES = [
+  { img: '/images/pippy.png', sky: '#F4F2EC', alt: 'Pippy holding a map' },
+  { img: '/images/coda.png', sky: '#F4F2EC', alt: 'Coda by a tall tree' },
+  { img: '/images/zhorai.png', sky: '#F4F2EC', alt: 'Zhorai with a picnic' }
+];
+var LYR = ['My dog runs in the park', 'My puppy barks at me', 'Oh my best friend', 'Little dog loves to play'];
+var EQ = [40, 70, 55, 90, 62, 34, 78, 96, 50, 66, 42, 84, 58, 72, 46, 88, 64, 38, 80, 52, 92, 44, 70, 56];
+var CRAYONS = ['#1B1B1F'];
+var FACTS = [{ id: 'whale', text: 'Whales breathe air' }, { id: 'shark', text: 'Sharks have gills' }, { id: 'dolphin', text: 'Dolphins breathe air' }, { id: 'octo', text: 'Octopuses have 8 arms' }];
+var PEOPLE = [
+  { id: 'Grandma', label: 'Grandma', phone: "Grandma's phone", reply: 'I love it! How did the AI know which word comes next?' },
+  { id: 'Friend', label: 'Best friend', phone: "Maya's tablet", reply: 'So cool. Can we make one about my cat?' },
+  { id: 'Class', label: 'Class', phone: 'Class page', reply: 'Ms. Lee: Wonderful! Can you show the class how it was made?' }
+];
+var EXAMPLES = ['a happy song about my dog', 'a calm song about the ocean', 'a fast birthday party song with synth'];
+
+function parseScores(spec) {
+  return spec.split(' ').filter(Boolean).map(function (part) {
+    var i = part.lastIndexOf(':');
+    var w = part.slice(0, i);
+    return [w === 'NL' ? NL : w, Number(part.slice(i + 1))];
+  });
+}
+function topicOf(prompt) {
+  var keys = ['dog', 'ocean', 'party'];
+  for (var k = 0; k < keys.length; k++) { if (TOPICS[keys[k]].re.test(prompt)) return keys[k]; }
+  return 'any';
+}
+function candidates(tokens, topic) {
+  var last = tokens.length ? tokens[tokens.length - 1] : null;
+  if (last === END) return [];
+  var lines = tokens.filter(function (t) { return t === NL; }).length;
+  if (tokens.length >= 24 || (last === NL && lines >= 3)) return [[END, 9]];
+  var t = TOPICS[topic];
+  var atStart = last === null || last === NL;
+  var c = parseScores(atStart ? t.start : (t.words[last] || 'NL:3'));
+  if (last === NL) c.push([END, -2 + 1.6 * lines]);
+  return c;
+}
+function softmax(c, temp) {
+  var e = c.map(function (x) { return Math.exp(x[1] / temp); });
+  var z = e.reduce(function (a, b) { return a + b; }, 0);
+  return c.map(function (x, i) { return [x[0], e[i] / z]; }).sort(function (a, b) { return b[1] - a[1]; });
+}
+function sample(c, temp) {
+  var p = softmax(c, temp);
+  var r = Math.random();
+  for (var i = 0; i < p.length; i++) { r -= p[i][1]; if (r <= 0) return p[i][0]; }
+  return p[0][0];
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { prompt: EXAMPLES[0], tokens: [], temp: 1, asked: false, flipped: {}, joined: false, writing: false, tab: 'music', page: 0, playing: false, line: 0, anim: false, taught: {}, answered: false, to: 'Grandma', sent: false, replied: false };
+    this.songTimer = null; this.replyTimer = null;
+    this.timer = null;
+  }
+  componentWillUnmount() { if (this.timer) clearInterval(this.timer); if (this.songTimer) clearInterval(this.songTimer); if (this.replyTimer) clearTimeout(this.replyTimer); }
+  stopSong() { if (this.songTimer) { clearInterval(this.songTimer); this.songTimer = null; } }
+  stop() { if (this.timer) { clearInterval(this.timer); this.timer = null; } }
+  push(tok) { this.setState({ tokens: this.state.tokens.concat([tok]), asked: false }); }
+  renderVals() {
+    var self = this;
+    var s = this.state;
+    var topic = topicOf(s.prompt);
+    var tokens = s.tokens;
+    var c = candidates(tokens, topic);
+    var ended = c.length === 0;
+    var guesses = ended ? [] : softmax(c, s.temp).slice(0, 3);
+
+    var lines = [[]];
+    tokens.forEach(function (t) {
+      if (t === END) return;
+      if (t === NL) lines.push([]); else lines[lines.length - 1].push(t);
+    });
+    var lineVals = lines.map(function (l, li) {
+      return {
+        cur: !ended && li === lines.length - 1,
+        words: l.map(function (w, i) { return { w: i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w }; })
+      };
+    });
+
+    var wild = s.temp > 1.6;
+    var level = s.temp < 0.7 ? 'Safe' : wild ? 'Wild' : 'Normal';
+    var phase = ended ? 3 : tokens.length > 0 ? 1 : 0;
+    var top = guesses.length ? guesses[0][0] : '';
+    var topWord = top === NL ? 'new line' : top === END ? 'the end' : top;
+
+    return {
+      prompt: s.prompt,
+      onPrompt: function (e) { self.stop(); self.setState({ prompt: e.target.value, tokens: [], asked: false, writing: false }); },
+      examples: EXAMPLES.map(function (ex) {
+        var on = ex === s.prompt;
+        return { label: ex, on: on, bg: on ? '#1B1B1F' : '#FFFFFF', fg: on ? '#FAFAF7' : '#1B1B1F', border: on ? '#1B1B1F' : '#DCD9D2',
+          pick: function () { self.stop(); self.setState({ prompt: ex, tokens: [], asked: false, writing: false }); } };
+      }),
+      topicLabel: TOPICS[topic].label,
+      lines: lineVals,
+      ended: ended,
+      notEnded: !ended,
+      guesses: guesses.map(function (g, i) {
+        var tok = g[0];
+        return {
+          label: tok === NL ? 'new line' : tok === END ? 'the end' : tok,
+          style: tok === NL || tok === END ? 'italic' : 'normal',
+          pct: Math.round(g[1] * 100) + '%',
+          w: Math.max(2, Math.round(g[1] * 100)) + '%',
+          color: i === 0 ? '#1B1B1F' : '#D6D3CC',
+          pick: function () { self.stop(); self.setState({ writing: false }); self.push(tok); }
+        };
+      }),
+      letItPick: function () { if (ended) return; self.stop(); self.setState({ writing: false }); self.push(sample(c, s.temp)); },
+      writeLabel: s.writing ? 'Writing…' : 'Let it finish',
+      writeRest: function () {
+        if (self.timer) return;
+        self.setState({ writing: true });
+        self.timer = setInterval(function () {
+          var cc = candidates(self.state.tokens, topicOf(self.state.prompt));
+          if (!cc.length) { self.stop(); self.setState({ writing: false }); return; }
+          self.push(sample(cc, self.state.temp));
+        }, 320);
+      },
+      startOver: function () { self.stop(); self.setState({ tokens: [], asked: false, writing: false }); },
+      temp: s.temp,
+      onTemp: function (e) { self.setState({ temp: Number(e.target.value), asked: false }); },
+      level: level,
+      levelColor: wild ? '#1B1B1F' : '#1B1B1F',
+      codaCls: s.writing ? 'bob' : 'hoverbob',
+      p0: phase === 0, p1: phase === 1, p2: phase === 2, p3: phase === 3,
+      topWord: topWord,
+      asked: s.asked,
+      askLabel: s.asked ? 'Nice. Keep going' : 'Asked it',
+      askBg: s.asked ? '#F4F2EC' : '#1B1B1F',
+      askFg: s.asked ? '#1B1B1F' : '#FAFAF7',
+      ask: function () { self.setState({ asked: true }); },
+      cards: [
+        { id: 'song', bg: '#F4F2EC', kicker: 'for grandma', title: 'A song', make: 'Describe it, and a minute later you are dancing to it.', img: '/images/coda.png', inside: 'A lyrics model guesses each next word. A planner writes the tune as codes. A diffusion model cleans static into sound.', learn: 'AI makes things by guessing.', soon: false },
+        { id: 'story', bg: '#F4F2EC', kicker: 'for a best friend', title: 'A picture book', make: 'Write it together, one page at a time.', img: '/images/pippy.png', inside: 'See how your words steer each picture, and what changes when you change a word.', learn: 'Words are instructions.', soon: false },
+        { id: 'zhorai', bg: '#F4F2EC', kicker: 'yours to keep', title: 'Teach Zhorai', make: 'Teach a friendly AI everything you know about ocean animals.', img: '/images/zhorai.png', inside: 'Look inside its mind to see exactly what it learned, and what it got wrong.', learn: 'AI only knows what it was taught.', soon: false },
+        { id: 'film', bg: '#E6E3DC', kicker: 'for the family', title: 'A short film', make: 'Direct a tiny movie starring your own characters.', img: '/images/mori-course.png', inside: 'Watch how a film gets built frame by frame from your idea.', learn: 'Big things are made of small guesses.', soon: true }
+      ].map(function (cd) {
+        var f = !!s.flipped[cd.id];
+        return Object.assign({}, cd, {
+          flipped: f,
+          rot: f ? 'rotateY(180deg)' : 'rotateY(0deg)',
+          aria: cd.title + ': tap to see what is inside',
+          flip: function () { var nf = Object.assign({}, s.flipped); nf[cd.id] = !f; self.setState({ flipped: nf }); }
+        });
+      }),
+      tabs: TABS.map(function (tb) { var on = tb.id === s.tab; return { label: tb.label, on: on, fg: on ? '#FAFAF7' : '#1B1B1F', pick: function () { self.stopSong(); self.setState({ tab: tb.id, playing: false, anim: false }); } }; }),
+      tabLeft: 'calc(4px + ' + TABS.findIndex(function (tb) { return tb.id === s.tab; }) + ' * (100% - 8px) / 3)',
+      isStory: s.tab === 'story', isMusic: s.tab === 'music', isAnim: s.tab === 'anim',
+      page0: s.page === 0, page1: s.page === 1, page2: s.page === 2,
+      pageNum: s.page + 1,
+      pageImg: PAGES[s.page].img, pageSky: PAGES[s.page].sky, pageAlt: PAGES[s.page].alt,
+      nextLabel: s.page === 2 ? 'Start again' : 'Next page →',
+      nextPage: function () { self.setState({ page: (s.page + 1) % 3 }); },
+      prevPage: function () { self.setState({ page: Math.max(0, s.page - 1) }); },
+      playing: s.playing, notPlaying: !s.playing,
+      playAria: s.playing ? 'Pause song' : 'Play song',
+      togglePlay: function () {
+        if (self.state.playing) { self.stopSong(); self.setState({ playing: false }); return; }
+        self.setState({ playing: true });
+        self.songTimer = setInterval(function () { self.setState({ line: (self.state.line + 1) % LYR.length }); }, 1400);
+      },
+      eqState: s.playing ? 'running' : 'paused',
+      eqBars: EQ.map(function (h, k) { return { h: h + '%', d: (-(k * 0.11)).toFixed(2) + 's', c: CRAYONS[k % CRAYONS.length] }; }),
+      lyricLines: LYR.map(function (l, k) { var cur = k === s.line; return { text: l, color: cur ? '#1B1B1F' : '#B5B5BC', tx: cur ? 'translateX(8px)' : 'translateX(0)' }; }),
+      animState: s.anim ? 'running' : 'paused',
+      animLabel: s.anim ? 'Pause' : 'Play the film',
+      toggleAnim: function () { self.setState({ anim: !self.state.anim }); },
+      frames: ['4%', '18%', '32%', '46%', '60%', '72%'].map(function (x) { return { x: x }; }),
+      facts: FACTS.map(function (f) { var on = !!s.taught[f.id]; return { text: f.text, on: on, bg: on ? '#F4F2EC' : '#FFFFFF', border: on ? '#1B1B1F' : '#DCD9D2', dot: on ? '#1B1B1F' : '#FFFFFF', mark: on ? '✓' : '',
+        teach: function () { var nt = Object.assign({}, s.taught); if (nt[f.id]) delete nt[f.id]; else nt[f.id] = true; self.setState({ taught: nt, answered: false }); } }; }),
+      mind: FACTS.filter(function (f) { return s.taught[f.id]; }).map(function (f) { return { text: f.text }; }),
+      mindEmpty: !FACTS.some(function (f) { return s.taught[f.id]; }),
+      askZhorai: function () { self.setState({ answered: true }); },
+      answered: s.answered,
+      answer: s.taught.dolphin ? 'No! Dolphins breathe air, like whales. I think they are mammals.' : (s.taught.shark || s.taught.whale || s.taught.octo) ? 'Hmm. Dolphins live in the ocean and have fins, like sharks. So… a fish?' : 'I don\'t know anything about the ocean yet.',
+      answerNote: s.taught.dolphin ? 'It answered from what you taught it.' : (s.taught.shark || s.taught.whale || s.taught.octo) ? 'Wrong! It never learned about dolphins. Teach it, then ask again.' : 'Teach it something first.',
+      zCls: s.answered ? 'bob' : 'hoverbob',
+      people: PEOPLE.map(function (pp) { var on = pp.id === s.to; return { label: pp.label, on: on, bg: on ? '#1B1B1F' : '#FFFFFF', fg: on ? '#FAFAF7' : '#1B1B1F', border: on ? '#1B1B1F' : '#DCD9D2',
+        pick: function () { if (self.replyTimer) clearTimeout(self.replyTimer); self.setState({ to: pp.id, sent: false, replied: false }); } }; }),
+      sendLabel: s.sent ? 'Sent!' : 'Send to ' + PEOPLE.find(function (pp) { return pp.id === s.to; }).label,
+      send: function () {
+        if (self.replyTimer) clearTimeout(self.replyTimer);
+        self.setState({ sent: true, replied: false });
+        self.replyTimer = setTimeout(function () { self.setState({ replied: true }); }, 1400);
+      },
+      sent: s.sent, notSent: !s.sent, replied: s.replied,
+      phoneTitle: PEOPLE.find(function (pp) { return pp.id === s.to; }).phone,
+      reply: PEOPLE.find(function (pp) { return pp.id === s.to; }).reply,
+      joined: s.joined,
+      notJoined: !s.joined,
+      jumpCls: s.joined ? 'bob' : 'hoverbob',
+      submit: function (e) { if (e && e.preventDefault) e.preventDefault(); self.setState({ joined: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

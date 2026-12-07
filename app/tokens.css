@@ -73,3 +73,38 @@
  * `color: var(--color-fg)` and resolve live (light/dark just works). If your
  * Astryx Tailwind-v4 bridge requires static values in @theme instead, replace
  * each `var(--color-*)` with Astryx's resolved light-dark() pair. */
+
+/* --- Landing page ("Kitchen Table v4", PRD 0007) ---------------------------
+ * The marketing page at `/` is near-monochrome; the monsters and one pastel
+ * "desktop wallpaper" carry the color. These are the only hex values the
+ * landing components use: they reach them as Tailwind utilities
+ * (bg-lp-page, text-lp-ink, border-lp-border, …) or, in
+ * components/landing/landing.css, as var(--color-lp-*). Light only: the page
+ * has no dark mode in this pass (PRD 0007 §5). */
+@theme {
+  --color-lp-page:      #FAFAF7;  /* page background, text on ink */
+  --color-lp-ink:       #1B1B1F;  /* text, buttons */
+  --color-lp-muted:     #55555E;  /* body copy */
+  --color-lp-muted-2:   #66666E;  /* small print, captions */
+  --color-lp-body-2:    #3D3D45;  /* stat captions on the pastel band */
+  --color-lp-faint:     #B5B5BC;  /* inactive lyric lines */
+  --color-lp-panel:     #F4F2EC;  /* demo panels, chips */
+  --color-lp-chrome:    #FBFAF7;  /* browser title bar */
+  --color-lp-hairline:  #ECEAE4;
+  --color-lp-border:    #DCD9D2;
+  --color-lp-ledge:     #E6E3DC;  /* the solid "raised" shadow under cards */
+  --color-lp-bar:       #D6D3CC;  /* runner-up guess bars */
+  --color-lp-accent:    #F7D774;  /* "together." highlighter only */
+  --color-lp-white:     #FFFFFF;
+
+  /* pastel wallpaper (try-it section + why-it-matters band) */
+  --color-lp-lavender:  #EEE9F6;
+  --color-lp-peach:     #FFD9C9;
+  --color-lp-sky:       #CFE3F7;
+  --color-lp-mint:      #D6EEDC;
+  --color-lp-butter:    #FBEBB8;
+
+  /* canvas dot grid (matches components/canvas/canvas-board.tsx) */
+  --color-lp-grid:      #F7F7F8;
+  --color-lp-grid-dot:  #D4D4D8;
+}

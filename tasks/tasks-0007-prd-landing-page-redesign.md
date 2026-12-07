@@ -62,4 +62,4 @@
   - [x] 6.1 Playwright e2e `tests/e2e/landing-page.spec.ts` (API mocked); update the old homepage waitlist specs for the one-step form.
   - [x] 6.2 `npm run lint`, `npm test`, `npx tsc --noEmit`, `npm run build` pass.
   - [x] 6.3 Verify on localhost (desktop 1280×800 + phone 390×844): form above the fold, no horizontal scroll, demos work, no console errors.
-  - [ ] 6.4 Open a milestone PR for Phoebe with open questions listed.
+  - [x] 6.4 Land the work: Phoebe chose a direct merge into `feature/canvas-v1` instead of a PR. Open questions (PRD §9) are in the hand-over note.

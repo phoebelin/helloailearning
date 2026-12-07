@@ -42,7 +42,7 @@ function WaitlistRedirectListener() {
 export default function Home() {
   return (
     <LandingWaitlistProvider>
-      <AppShell topNav={<LandingNav />} contentPadding={0} height="auto" variant="surface">
+      <AppShell topNav={<LandingNav />} mobileNav={false} contentPadding={0} height="auto" variant="surface">
         <Suspense fallback={null}>
           <WaitlistRedirectListener />
         </Suspense>

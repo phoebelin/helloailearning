@@ -18,7 +18,7 @@ export default function ProjectsPage() {
   const [filterSubject, setFilterSubject] = useState('All');
 
   return (
-    <AppShell topNav={<Nav />} contentPadding={0} height="auto">
+    <AppShell topNav={<Nav variant="app" />} contentPadding={0} height="auto">
       {/* Main Content */}
       <div className="max-w-[1440px] mx-auto px-[120px] pt-10 pb-10 bg-white" id="projects-content">
         {/* Header Section */}

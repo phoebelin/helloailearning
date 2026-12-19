@@ -146,7 +146,7 @@ export default function CoursesPage() {
   }, [activeCategory, gradeBand, search]);
 
   return (
-    <AppShell topNav={<Nav />} contentPadding={0} height="auto">
+    <AppShell topNav={<Nav variant="app" />} contentPadding={0} height="auto">
       <Layout
         height="auto"
         header={

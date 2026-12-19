@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
 interface BrowserFrameProps {
-  /** Shown in the address pill, e.g. "ailearningforkids.app/create". */
+  /** Shown in the address pill, e.g. "ailearningforkids.com/create". */
   address: string;
   /** lg: the hero "Try it" window. md: the feature-row demo windows. */
   size?: 'md' | 'lg';

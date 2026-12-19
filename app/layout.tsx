@@ -22,6 +22,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ailearningforkids.com"),
   title: "AI Learning for Kids",
   description: "AI literacy for K-12 children",
   icons: {

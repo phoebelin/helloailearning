@@ -126,7 +126,7 @@ export function validateTTSOptions(options?: TTSRequestOptions): ValidationResul
  * Get allowed origins from environment configuration
  * 
  * Expected env vars:
- * - NEXT_PUBLIC_APP_URL: Production URL (e.g., https://helloailearning.com)
+ * - NEXT_PUBLIC_APP_URL: Production URL (e.g., https://ailearningforkids.com)
  * - VERCEL_URL: Preview deployments (set automatically by Vercel)
  * 
  * In development, localhost on any port is allowed.

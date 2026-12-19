@@ -26,7 +26,7 @@ export function Nav() {
     <TopNav
       label="Main"
       className="px-6"
-      heading={<TopNavHeading heading="Hello AI" headingHref="/" as={Link} />}
+      heading={<TopNavHeading heading="AI Learning for Kids" headingHref="/" as={Link} />}
       centerContent={
         <>
           <TopNavItem label="Courses" href="/courses" as={Link} isSelected={pathname === '/courses'} />

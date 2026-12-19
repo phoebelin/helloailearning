@@ -4,6 +4,7 @@ import { Nav } from "@/components/nav"
 import { AppShell } from "@astryxdesign/core/AppShell"
 import { Button } from "@/components/ui/button"
 import { TextInput } from "@astryxdesign/core/TextInput"
+import { HONEYPOT_FIELD } from "@/lib/data/landing-content"
 
 type FormStep = "email" | "name" | "submitted"
 
@@ -32,6 +33,8 @@ export default function LoginPage() {
       return
     }
 
+    const trap = (e.currentTarget as HTMLFormElement).elements.namedItem(HONEYPOT_FIELD) as HTMLInputElement | null
+
     setIsLoading(true)
     setError(null)
 
@@ -41,7 +44,7 @@ export default function LoginPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, name: name.trim() }),
+        body: JSON.stringify({ email, name: name.trim(), ...(trap?.value ? { [HONEYPOT_FIELD]: trap.value } : {}) }),
       })
 
       const data = await response.json()
@@ -94,6 +97,16 @@ export default function LoginPage() {
               onSubmit={step === "email" ? handleEmailContinue : handleNameSubmit}
               className="flex flex-col items-center gap-2"
             >
+              {/* Honeypot: hidden from people; bots that fill it are dropped by /api/waitlist. */}
+              <input
+                type="text"
+                name={HONEYPOT_FIELD}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="sr-only"
+                defaultValue=""
+              />
               <div className="flex items-start gap-2 w-full max-w-md mx-auto">
                 <div className="flex-1">
                   {step === "email" ? (
@@ -143,7 +156,7 @@ export default function LoginPage() {
                 <>
                   <p className="text-sm text-[#49454f]">For parents and guardians</p>
                   <p className="text-sm text-[#49454f]">
-                    I agree to receive emails from Hello AI Learning. See our{" "}
+                    I agree to receive emails from AI Learning for Kids. See our{" "}
                     <a href="/privacy" className="underline">privacy policy</a>.
                   </p>
                 </>

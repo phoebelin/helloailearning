@@ -1,15 +1,15 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { WAITLIST_COPY } from '@/lib/data/landing-content';
+import { HONEYPOT_FIELD, WAITLIST_COPY } from '@/lib/data/landing-content';
 import { useWaitlist } from '@/lib/context/waitlist-context';
 import { cn } from '@/lib/utils';
 
 interface LandingWaitlistValue {
   /** True once any form on the page has signed up; both forms show success. */
   joined: boolean;
-  /** POSTs the email to /api/waitlist. Resolves to an error message, or null on success. */
-  join: (email: string) => Promise<string | null>;
+  /** POSTs the email (+ honeypot value) to /api/waitlist. Resolves to an error message, or null on success. */
+  join: (email: string, honeypot?: string) => Promise<string | null>;
 }
 
 const LandingWaitlistContext = createContext<LandingWaitlistValue | null>(null);
@@ -22,12 +22,13 @@ const LandingWaitlistContext = createContext<LandingWaitlistValue | null>(null);
 export function LandingWaitlistProvider({ children }: { children: ReactNode }) {
   const [joined, setJoined] = useState(false);
 
-  const join = useCallback(async (email: string) => {
+  const join = useCallback(async (email: string, honeypot = '') => {
     try {
       const res = await fetch('/api/waitlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        // The honeypot key is only sent when a bot filled it in.
+        body: JSON.stringify(honeypot ? { email, [HONEYPOT_FIELD]: honeypot } : { email }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return (data as { error?: string }).error || WAITLIST_COPY.fallbackError;
@@ -86,7 +87,8 @@ export function WaitlistForm({ variant, listenForOpen = false }: WaitlistFormPro
     }
     setBusy(true);
     setError(null);
-    const err = await join(value);
+    const trap = (formRef.current?.elements.namedItem(HONEYPOT_FIELD) as HTMLInputElement | null)?.value ?? '';
+    const err = await join(value, trap);
     setBusy(false);
     if (err) setError(err);
   };
@@ -137,6 +139,16 @@ export function WaitlistForm({ variant, listenForOpen = false }: WaitlistFormPro
               'min-w-0 flex-[1_1_240px] rounded-[14px] bg-lp-white px-[18px] text-lp-ink',
               hero ? 'h-[60px] border-0 text-[17px]' : 'h-14 border-[1.5px] border-lp-border text-base',
             )}
+          />
+          {/* Honeypot: off-screen, skipped by keyboard and screen readers. */}
+          <input
+            type="text"
+            name={HONEYPOT_FIELD}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="lp-sr-only"
+            defaultValue=""
           />
           <button
             type="submit"

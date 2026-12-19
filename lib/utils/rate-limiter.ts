@@ -179,6 +179,17 @@ export const songRateLimiter = new RateLimiter(
 );
 
 /**
+ * Waitlist signups (/api/waitlist). A real family signs up once or twice; this
+ * stops a script from flooding the Notion database.
+ * - Per-IP: 5 per 15 minutes (room for a typo or two, or a shared school network)
+ * - Global per-instance: 200 per 15 minutes
+ */
+export const waitlistRateLimiter = new RateLimiter(
+  { windowMs: 15 * 60 * 1000, maxRequests: 5 },
+  { windowMs: 15 * 60 * 1000, maxRequests: 200 }
+);
+
+/**
  * Extract client IP from request, handling proxies and edge cases
  */
 export function getClientIp(request: Request): string {

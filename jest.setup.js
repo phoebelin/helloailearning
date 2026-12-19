@@ -61,8 +61,8 @@ if (typeof globalThis.fetch === 'undefined') {
   globalThis.fetch = fetch
 }
 
-// Mock window.matchMedia
-Object.defineProperty(window, 'matchMedia', {
+// Mock window.matchMedia (skipped in `@jest-environment node` tests, e.g. API routes)
+if (typeof window !== 'undefined') Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: jest.fn().mockImplementation(query => ({
     matches: false,

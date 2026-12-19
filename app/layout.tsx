@@ -22,7 +22,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Hello AI Learning",
+  title: "AI Learning for Kids",
   description: "AI literacy for K-12 children",
   icons: {
     icon: "/images/zhorai.png",

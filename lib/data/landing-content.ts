@@ -9,13 +9,19 @@
 
 import { EXAMPLE_PROMPTS } from '@/lib/data/song-lab-data';
 
-export const NAV_WORDMARK = 'AI Literacy for Kids';
+export const NAV_WORDMARK = 'AI Learning for Kids';
 
 export const NAV_LINKS = [
   { label: 'Try it', href: '#try' },
   { label: 'How it works', href: '#features' },
   { label: 'Why it matters', href: '#impact' },
 ] as const;
+
+/**
+ * Hidden "website" field on waitlist forms. People never see it; bots that
+ * fill every input do, and /api/waitlist quietly drops those signups.
+ */
+export const HONEYPOT_FIELD = 'website';
 
 export const WAITLIST_COPY = {
   label: 'Parent email',
@@ -43,7 +49,7 @@ export const HERO_COPY = {
 
 export const TRY_IT_COPY = {
   sectionLabel: 'Try Song Lab',
-  address: 'hello-ai.app/canvas/biscuits-big-day',
+  address: 'ailearningforkids.app/canvas/biscuits-big-day',
   kidLabel: "your kid's screen",
   parentLabel: 'your phone',
   pickIdea: '1. Pick a song idea',
@@ -95,21 +101,21 @@ export const FEATURE_ROWS = {
     title: "Stories, songs and films they'll want to show off.",
     body: 'Your kid brings the idea. The AI helps make it real in a minute, so the fun comes first.',
     link: { label: 'See what families make →', href: '#join' },
-    address: 'hello-ai.app/create',
+    address: 'ailearningforkids.app/create',
   },
   learn: {
     kicker: '02 · Learn how AI works',
     title: "Open it up and see what's really inside.",
     body: 'Teach an AI, then look inside its mind. Kids discover for themselves that AI only knows what it was taught.',
     link: { label: 'Meet Zhorai →', href: '#join' },
-    address: 'hello-ai.app/teach-zhorai',
+    address: 'ailearningforkids.app/teach-zhorai',
   },
   share: {
     kicker: '03 · Share with family & friends',
     title: 'Made for grandma. Built to be opened.',
     body: 'Every creation can be shared, and every one opens up to show how it was made, so the next family wants to make their own.',
     link: { label: 'How sharing works →', href: '#join' },
-    address: 'hello-ai.app/share',
+    address: 'ailearningforkids.app/share',
   },
 } as const;
 

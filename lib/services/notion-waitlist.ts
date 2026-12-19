@@ -1,5 +1,18 @@
 import { Client } from '@notionhq/client';
 
+/**
+ * Waitlist storage in a Notion database.
+ *
+ * Expected database columns (names are case-sensitive):
+ * - "Email"          — Email or Title property (required)
+ * - "Name"           — Title or Text property (optional; only the /login form sends it)
+ * - "Date submitted" — Date property (optional; set when present)
+ *
+ * Uses Notion API 2025-09-03 (the @notionhq/client v5 default): a database holds
+ * one or more data sources, and the columns, queries and new rows live on the
+ * data source. We use the database's first data source.
+ */
+
 const notion = new Client({
   auth: process.env.NOTION_API_TOKEN,
 });
@@ -9,225 +22,143 @@ interface WaitlistEntry {
   name?: string;
 }
 
+export type WaitlistResult =
+  | { success: true; duplicate: boolean }
+  | { success: false; error: string };
+
+type PropertyType = string;
+
+interface WaitlistSchema {
+  dataSourceId: string;
+  emailType: PropertyType | null;
+  nameType: PropertyType | null;
+  hasDate: boolean;
+}
+
+const DATE_PROPERTY = 'Date submitted';
+
 /**
- * Clean and validate Notion database ID
- * Extracts the UUID from a URL or validates the format
- * Returns the ID WITHOUT hyphens (Notion API prefers this format)
+ * Accepts a raw ID (with or without hyphens) or a full Notion URL and returns
+ * the 32-character hex ID.
  */
-function cleanDatabaseId(databaseId: string): string {
-  // Remove any URL parts if present
+export function cleanDatabaseId(databaseId: string): string {
   let cleaned = databaseId.trim();
-  
-  // If it contains a URL, extract the ID part
-  // Notion URLs look like: https://www.notion.so/workspace/abc123def456...
-  // or: https://www.notion.so/abc123def456...
-  if (cleaned.includes('notion.so')) {
-    // Extract the last part after the last slash
-    const parts = cleaned.split('/');
-    cleaned = parts[parts.length - 1];
-  }
-  
-  // Remove any query parameters or fragments
+  // Notion URLs: https://www.notion.so/<workspace>/<Title>-<id>?v=<viewId>
   cleaned = cleaned.split('?')[0].split('#')[0];
-  
-  // Remove hyphens to get the raw UUID
-  const uuidWithoutHyphens = cleaned.replace(/-/g, '');
-  
-  // Validate it's a 32-character hex string
-  if (!/^[0-9a-f]{32}$/i.test(uuidWithoutHyphens)) {
-    throw new Error(
-      `Invalid database ID format. Expected a 32-character UUID, got: ${databaseId}\n` +
-      `Please check the setup guide for how to extract the correct database ID from your Notion URL.`
-    );
+  if (cleaned.includes('notion.so') || cleaned.includes('notion.site')) {
+    cleaned = cleaned.split('/').pop() ?? '';
   }
-  
-  // Return WITHOUT hyphens (Notion API prefers this format)
-  return uuidWithoutHyphens;
+  const match = cleaned.replace(/-/g, '').match(/[0-9a-f]{32}$/i);
+  if (!match) {
+    throw new Error('NOTION_DATABASE_ID is not a valid 32-character Notion ID');
+  }
+  return match[0];
+}
+
+// Cached per server instance: the schema doesn't change between signups.
+let schemaPromise: Promise<WaitlistSchema> | null = null;
+
+async function loadSchema(): Promise<WaitlistSchema> {
+  const databaseId = cleanDatabaseId(process.env.NOTION_DATABASE_ID ?? '');
+  const database = (await notion.databases.retrieve({ database_id: databaseId })) as {
+    data_sources?: { id: string }[];
+  };
+  const dataSourceId = database.data_sources?.[0]?.id;
+  if (!dataSourceId) throw new Error('Notion database has no data source');
+
+  const dataSource = (await notion.dataSources.retrieve({ data_source_id: dataSourceId })) as {
+    properties?: Record<string, { type: string }>;
+  };
+  const props = dataSource.properties ?? {};
+  return {
+    dataSourceId,
+    emailType: props.Email?.type ?? null,
+    nameType: props.Name?.type ?? null,
+    hasDate: props[DATE_PROPERTY]?.type === 'date',
+  };
+}
+
+function getSchema(): Promise<WaitlistSchema> {
+  if (!schemaPromise) {
+    schemaPromise = loadSchema().catch((err) => {
+      schemaPromise = null; // retry on the next request
+      throw err;
+    });
+  }
+  return schemaPromise;
+}
+
+/** Test hook: forget the cached schema. */
+export function resetWaitlistSchemaCache() {
+  schemaPromise = null;
+}
+
+function textValue(type: PropertyType, content: string) {
+  return type === 'title'
+    ? { title: [{ text: { content } }] }
+    : { rich_text: [{ text: { content } }] };
+}
+
+async function emailExists(schema: WaitlistSchema, email: string): Promise<boolean> {
+  const filter =
+    schema.emailType === 'email'
+      ? { property: 'Email', email: { equals: email } }
+      : schema.emailType === 'title'
+        ? { property: 'Email', title: { equals: email } }
+        : { property: 'Email', rich_text: { equals: email } };
+  const res = await notion.dataSources.query({
+    data_source_id: schema.dataSourceId,
+    // The SDK's filter type is a large union; this shape is one member of it.
+    filter: filter as Parameters<typeof notion.dataSources.query>[0]['filter'],
+    page_size: 1,
+  });
+  return res.results.length > 0;
 }
 
 /**
- * Add a waitlist entry to Notion database
+ * Adds a waitlist entry, skipping emails that are already on the list.
+ * `email` is expected to be normalized (trimmed, lowercased) by the caller.
  */
-export async function addWaitlistEntry({ email, name }: WaitlistEntry) {
+export async function addWaitlistEntry({ email, name }: WaitlistEntry): Promise<WaitlistResult> {
+  if (!process.env.NOTION_API_TOKEN || !process.env.NOTION_DATABASE_ID) {
+    console.error('Waitlist: NOTION_API_TOKEN or NOTION_DATABASE_ID is not configured');
+    return { success: false, error: 'Waitlist is not configured' };
+  }
+
   try {
-    if (!process.env.NOTION_DATABASE_ID) {
-      throw new Error('NOTION_DATABASE_ID is not configured');
+    const schema = await getSchema();
+    if (!schema.emailType) {
+      console.error('Waitlist: Notion database has no "Email" property');
+      return { success: false, error: 'Waitlist is not configured' };
     }
 
-    if (!process.env.NOTION_API_TOKEN) {
-      throw new Error('NOTION_API_TOKEN is not configured');
+    if (await emailExists(schema, email)) {
+      return { success: true, duplicate: true };
     }
 
-    // Clean and validate the database ID
-    const databaseId = cleanDatabaseId(process.env.NOTION_DATABASE_ID);
-    
-    // Log for debugging (first 8 chars only for security)
-    console.log('Using database ID:', databaseId.substring(0, 8) + '...');
-
-    // Retrieve database schema to determine property types
-    const database = await notion.databases.retrieve({ database_id: databaseId });
-    const db = database as any; // Handle Notion API response type
-    const dbProperties = db.properties || {};
-
-    // Log all properties for debugging
-    const propertyKeys = Object.keys(dbProperties);
-    console.log('Database properties found:', propertyKeys.length);
-    console.log('Database properties:', propertyKeys.map(key => ({
-      name: key,
-      type: dbProperties[key]?.type || 'unknown'
-    })));
-
-    // Build properties based on actual database schema
-    const properties: any = {};
-
-    // Handle Email property
-    if (dbProperties.Email) {
-      if (dbProperties.Email.type === 'email') {
-        properties.Email = {
-          type: 'email',
-          email: email,
-        };
-      } else if (dbProperties.Email.type === 'title') {
-        properties.Email = {
-          type: 'title',
-          title: [
-            {
-              text: {
-                content: email,
-              },
-            },
-          ],
-        };
-      } else {
-        // Fallback: try email type first
-        properties.Email = {
-          type: 'email',
-          email: email,
-        };
-      }
-    } else {
-      // If Email property doesn't exist, try email type
-      properties.Email = {
-        type: 'email',
-        email: email,
-      };
-    }
-
-    // Handle Name property
-    if (name) {
-      if (dbProperties.Name) {
-        if (dbProperties.Name.type === 'title') {
-          properties.Name = {
-            type: 'title',
-            title: [
-              {
-                text: {
-                  content: name,
-                },
-              },
-            ],
-          };
-        } else if (dbProperties.Name.type === 'rich_text') {
-          properties.Name = {
-            type: 'rich_text',
-            rich_text: [
-              {
-                text: {
-                  content: name,
-                },
-              },
-            ],
-          };
-        } else {
-          // Fallback: try title type
-          properties.Name = {
-            type: 'title',
-            title: [
-              {
-                text: {
-                  content: name,
-                },
-              },
-            ],
-          };
-        }
-      } else {
-        // If Name property doesn't exist, try title type
-        properties.Name = {
-          type: 'title',
-          title: [
-            {
-              text: {
-                content: name,
-              },
-            },
-          ],
-        };
-      }
-    }
-
-    // Handle Date property - always set "Date submitted" 
-    // Since we know the property exists and is named "Date submitted"
-    const currentDate = new Date().toISOString();
-    const datePropertyName = 'Date submitted';
-    
-    // Always try to set the date property, regardless of whether we detected it
-    // The property exists in the database, so we'll set it
-    properties[datePropertyName] = {
-      type: 'date',
-      date: {
-        start: currentDate,
-      },
+    const properties: Record<string, unknown> = {
+      Email: schema.emailType === 'email' ? { email } : textValue(schema.emailType, email),
     };
-    
-    console.log('Setting date property:', datePropertyName, 'with current timestamp');
-    
-    const response = await notion.pages.create({
-      parent: {
-        database_id: databaseId,
-      },
-      properties,
+    if (name && schema.nameType && (schema.nameType === 'title' || schema.nameType === 'rich_text')) {
+      properties.Name = textValue(schema.nameType, name);
+    }
+    if (schema.hasDate) {
+      properties[DATE_PROPERTY] = { date: { start: new Date().toISOString() } };
+    }
+
+    await notion.pages.create({
+      parent: { type: 'data_source_id', data_source_id: schema.dataSourceId },
+      properties: properties as Parameters<typeof notion.pages.create>[0]['properties'],
     });
-    
-    console.log('Page created successfully:', response.id);
-
-    return {
-      success: true,
-      pageId: response.id,
-    };
+    return { success: true, duplicate: false };
   } catch (error: unknown) {
-    console.error('Error adding waitlist entry to Notion:', error.code || 'unknown_code');
-    console.error('Error message:', error.message || 'unknown_message');
-    
-    // Handle specific Notion API errors
-    if (error.code === 'object_not_found') {
-      return {
-        success: false,
-        error: 'Database not found. Make sure: 1) Your integration is connected to the database (check Connections in database settings), 2) Your NOTION_DATABASE_ID is correct (32-character UUID), 3) The database exists and is accessible.',
-      };
+    // Log the Notion error code only: never the email (PII).
+    const code = (error as { code?: string })?.code ?? 'unknown';
+    console.error('Waitlist: Notion request failed:', code);
+    if (code === 'object_not_found' || code === 'unauthorized' || code === 'restricted_resource') {
+      // Wrong ID, wrong token, or the integration isn't connected to the database.
+      schemaPromise = null;
     }
-    
-    if (error.code === 'unauthorized') {
-      return {
-        success: false,
-        error: 'Unauthorized. Please check your NOTION_API_TOKEN is correct and the integration has access to the database.',
-      };
-    }
-
-    // Check if it's a validation error about the date property
-    if (error.message && error.message.includes('Date submitted')) {
-      console.error('Date property validation error detected');
-      return {
-        success: false,
-        error: `Date property error: ${error.message}. Please check that "Date submitted" property exists and is of type "Date" in your Notion database.`,
-      };
-    }
-
-
-    return {
-      success: false,
-      error: error.message || 'Failed to add entry to waitlist',
-    };
+    return { success: false, error: 'Failed to add to waitlist' };
   }
 }
-

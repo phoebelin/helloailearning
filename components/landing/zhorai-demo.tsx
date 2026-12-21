@@ -1,62 +1,91 @@
 'use client';
 
-import { useState } from 'react';
-import { FEATURE_ROWS, ZHORAI_COPY, ZHORAI_FACTS, type FactId } from '@/lib/data/landing-content';
-import { zhoraiAnswer } from '@/lib/landing/demo-logic';
+import { useEffect, useRef, useState } from 'react';
+import { Mic } from 'lucide-react';
+import { MindmapVisualization, MindmapVisualizationMobile } from '@/components/activity/mindmap-visualization';
+import { FEATURE_ROWS, ZHORAI_SCREEN } from '@/lib/data/landing-content';
 import { cn } from '@/lib/utils';
+import type { MindmapNode } from '@/types/activity';
 import { FeatureRow } from './feature-row';
 
-/** 02 · Learn how AI works: teach Zhorai facts, then ask it a question. Scripted. */
-export function LearnRow() {
-  const [taught, setTaught] = useState<FactId[]>([]);
-  const [answered, setAnswered] = useState(false);
-  const { answer, note } = zhoraiAnswer(taught);
+const MAP_HEIGHT = 340;
+/** Below this the radial map gets cramped; the activity itself switches to its grid layout there too. */
+const MIN_RADIAL_WIDTH = 420;
 
-  const toggle = (id: FactId) => {
-    setTaught((t) => (t.includes(id) ? t.filter((f) => f !== id) : [...t, id]));
-    setAnswered(false);
-  };
+/**
+ * 02 · Learn how AI works: the real Zhorai "teach me" screen, a few sentences
+ * in, with Zhorai's brain open. The mind map is the activity's own component;
+ * hovering a circle shows (and highlights) the sentence that taught it.
+ */
+export function LearnRow() {
+  const s = ZHORAI_SCREEN;
+  const mapBox = useRef<HTMLDivElement>(null);
+  const [mapWidth, setMapWidth] = useState(0);
+  const [active, setActive] = useState<readonly string[]>([]);
+
+  const radial = mapWidth >= MIN_RADIAL_WIDTH;
+  const onNode = (node: MindmapNode | null) => setActive(node && !node.id.startsWith('center') ? node.sourceSentences : []);
+
+  // The mind map lays itself out for a fixed width, so measure its box.
+  useEffect(() => {
+    const el = mapBox.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setMapWidth(Math.floor(entry.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   return (
-    <FeatureRow {...FEATURE_ROWS.learn} reverse demoBodyClassName="flex flex-wrap gap-6">
-      <div className="flex min-w-0 flex-[1_1_240px] flex-col gap-3">
-        <p className="m-0 text-[15px] font-bold">{ZHORAI_COPY.teachStep}</p>
-        {ZHORAI_FACTS.map((f) => {
-          const on = taught.includes(f.id);
-          return (
-            <button key={f.id} type="button" className="lp-chip lp-fact" aria-pressed={on} onClick={() => toggle(f.id)}>
-              <span className="lp-fact-dot" aria-hidden="true">
-                {on ? '✓' : ''}
-              </span>
-              {f.text}
-            </button>
-          );
-        })}
-        <p className="m-0 mt-1.5 text-[15px] font-bold">{ZHORAI_COPY.askStep}</p>
-        <button type="button" className="lp-btn lp-btn-ink lp-press h-12 rounded-[14px] px-[18px]" onClick={() => setAnswered(true)}>
-          {ZHORAI_COPY.askButton}
-        </button>
-      </div>
-      <div className="relative flex min-w-0 flex-[1_1_240px] flex-col gap-3 rounded-[18px] bg-lp-panel p-5" data-testid="zhorai-mind">
-        <div className="flex items-center gap-2.5">
-          <img src="/images/zhorai.png" alt="Zhorai" className={cn('w-14', answered ? 'lp-bob' : 'lp-hoverbob')} />
-          <p className="m-0 text-[13px] font-extrabold uppercase tracking-[0.1em]">{ZHORAI_COPY.mindTitle}</p>
-        </div>
-        {taught.length === 0 && <p className="lp-hand m-0 text-2xl text-lp-muted">{ZHORAI_COPY.mindEmpty}</p>}
-        <div className="flex flex-wrap gap-2">
-          {ZHORAI_FACTS.filter((f) => taught.includes(f.id)).map((f) => (
-            <span key={f.id} className="lp-pop rounded-[10px] bg-lp-white px-3 py-2 text-sm font-semibold">
-              {f.text}
-            </span>
+    <FeatureRow {...FEATURE_ROWS.learn} reverse demoBodyClassName="flex flex-col gap-5 text-[15px] text-black">
+      <p className="m-0 leading-7">{s.prompt}</p>
+
+      <div className="flex flex-col gap-3 rounded-xl border border-black p-4 sm:p-5">
+        <p className="m-0 leading-7">{s.learnedTitle}</p>
+        <ul className="m-0 flex list-none flex-col gap-1 p-0" data-testid="zhorai-sentences">
+          {s.sentences.map((line) => (
+            <li
+              key={line}
+              className={cn(
+                'rounded-xl px-3 py-1 font-semibold leading-7 underline decoration-fg-subtle decoration-dotted underline-offset-4 transition-colors',
+                active.includes(line) && 'bg-[#F4F0FF]',
+              )}
+            >
+              {line}
+            </li>
           ))}
+        </ul>
+        {/* The activity's buttons, shown for the look only. */}
+        <div className="flex flex-wrap items-center gap-3" aria-hidden="true">
+          <span className="inline-flex h-11 items-center gap-2 rounded-xl bg-lp-ink px-5 text-sm font-semibold text-white">
+            <Mic className="h-5 w-5" />
+            {s.speakButton}
+          </span>
+          <span className="inline-flex h-11 items-center rounded-xl border border-hairline-strong px-5 text-sm font-semibold">
+            {s.brainButton}
+          </span>
         </div>
-        <div aria-live="polite" className="mt-auto">
-          {answered && (
-            <div className="lp-slidein flex flex-col gap-1.5 rounded-[14px] bg-lp-ink px-4 py-3.5 text-lp-page" data-testid="zhorai-answer">
-              <p className="lp-serif m-0 text-lg leading-[1.35]">{answer}</p>
-              <p className="m-0 text-[13px] text-lp-accent">{note}</p>
-            </div>
-          )}
+      </div>
+
+      <div className="flex flex-col gap-3" data-testid="zhorai-mind">
+        <p className="m-0 leading-7">{s.brainIntro}</p>
+        <div className="flex items-start gap-4">
+          <div
+            ref={mapBox}
+            className="min-w-0 flex-1 rounded-lg border border-hairline bg-white p-3"
+            style={{ minHeight: radial ? MAP_HEIGHT + 24 : undefined }}
+          >
+            {mapWidth > 0 && !radial && <MindmapVisualizationMobile data={s.mindmap} onNodeClick={onNode} onNodeHover={onNode} />}
+            {radial && (
+              <MindmapVisualization
+                data={s.mindmap}
+                width={mapWidth}
+                height={MAP_HEIGHT}
+                animated={false}
+                onNodeHover={onNode}
+              />
+            )}
+          </div>
+          <img src="/images/zhorai.png" alt="Zhorai" className="lp-hoverbob hidden w-24 shrink-0 sm:block" />
         </div>
       </div>
     </FeatureRow>

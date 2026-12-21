@@ -1,38 +1,11 @@
 import { END, NEW_LINE } from '@/lib/data/song-lab-data';
-import { PARENT_PROMPTS, ZHORAI_ANSWERS } from '@/lib/data/landing-content';
+import { PARENT_PROMPTS } from '@/lib/data/landing-content';
 import {
   guessLabel,
   isSpecialToken,
   parentPhase,
   parentPrompt,
-  zhoraiAnswer,
-  zhoraiOutcome,
 } from '../demo-logic';
-
-describe('Zhorai answer logic', () => {
-  it("doesn't know anything when nothing was taught", () => {
-    expect(zhoraiOutcome([])).toBe('empty');
-    expect(zhoraiAnswer([])).toEqual(ZHORAI_ANSWERS.empty);
-  });
-
-  it('answers correctly once the dolphin fact was taught', () => {
-    expect(zhoraiOutcome(['dolphin'])).toBe('taught');
-    expect(zhoraiOutcome(['shark', 'dolphin', 'octo'])).toBe('taught');
-    expect(zhoraiAnswer(['dolphin']).note).toBe('It answered from what you taught it.');
-  });
-
-  it('guesses wrong from other facts when dolphins were never taught', () => {
-    for (const f of ['whale', 'shark', 'octo'] as const) {
-      expect(zhoraiOutcome([f])).toBe('guessed');
-    }
-    expect(zhoraiOutcome(['whale', 'shark', 'octo'])).toBe('guessed');
-    expect(zhoraiAnswer(['shark']).note).toMatch(/^Wrong!/);
-  });
-
-  it('accepts any iterable, including a Set', () => {
-    expect(zhoraiOutcome(new Set(['dolphin'] as const))).toBe('taught');
-  });
-});
 
 describe('parent prompt phase logic', () => {
   it('starts before the first word', () => {

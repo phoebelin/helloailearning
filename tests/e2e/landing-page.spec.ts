@@ -99,17 +99,13 @@ test.describe('Landing page', () => {
     await page.getByTestId('create-anim').getByRole('button', { name: 'Play the film' }).click();
     await expect(page.getByTestId('anim-walker')).toHaveAttribute('data-playing', 'true');
 
-    // Zhorai answers only from what it was taught.
-    const ask = page.getByRole('button', { name: '“Zhorai, is a dolphin a fish?”' });
-    await ask.click();
-    await expect(page.getByTestId('zhorai-answer')).toContainText("I don't know anything about the ocean yet.");
-    await page.getByRole('button', { name: 'Sharks have gills' }).click();
-    await expect(page.getByTestId('zhorai-answer')).toHaveCount(0);
-    await ask.click();
-    await expect(page.getByTestId('zhorai-answer')).toContainText('Wrong! It never learned about dolphins.');
-    await page.getByRole('button', { name: 'Dolphins breathe air' }).click();
-    await ask.click();
-    await expect(page.getByTestId('zhorai-answer')).toContainText('It answered from what you taught it.');
+    // Zhorai: the real teach screen, sentences in, brain open. Hovering a
+    // circle highlights the sentence that taught it (mobile shows the grid).
+    const sentences = page.getByTestId('zhorai-sentences');
+    await expect(sentences.getByRole('listitem')).toHaveCount(4);
+    const mind = page.getByTestId('zhorai-mind');
+    await mind.getByText('fish', { exact: true }).hover();
+    await expect(sentences.getByText('Dolphins eat fish.')).toHaveClass(/bg-\[#F4F0FF\]/);
 
     // Share: send to Grandma → message, then a reply; switching resets.
     await page.getByRole('button', { name: 'Send to Grandma' }).click();

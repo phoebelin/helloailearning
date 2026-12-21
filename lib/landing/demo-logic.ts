@@ -8,8 +8,6 @@ import {
   END_LABEL,
   NEW_LINE_LABEL,
   PARENT_PROMPTS,
-  ZHORAI_ANSWERS,
-  type FactId,
 } from '@/lib/data/landing-content';
 import type { LyricToken } from '@/types/song-lab';
 
@@ -43,25 +41,4 @@ export function parentPrompt(phase: ParentPhase, topGuess: LyricToken | null): {
   if (phase !== 'writing') return { question: p.question, hint: p.hint };
   const word = topGuess === null ? '' : guessLabel(topGuess);
   return { question: p.question.replace('{word}', word), hint: p.hint };
-}
-
-// ---------------------------------------------------------------------------
-// Zhorai
-// ---------------------------------------------------------------------------
-
-export type ZhoraiOutcome = keyof typeof ZHORAI_ANSWERS;
-
-/**
- * "Is a dolphin a fish?" Zhorai answers only from what it was taught:
- * taught about dolphins → right; taught other things → a wrong guess by
- * analogy; taught nothing → it doesn't know.
- */
-export function zhoraiOutcome(taught: Iterable<FactId>): ZhoraiOutcome {
-  const facts = new Set(taught);
-  if (facts.has('dolphin')) return 'taught';
-  return facts.size > 0 ? 'guessed' : 'empty';
-}
-
-export function zhoraiAnswer(taught: Iterable<FactId>): { answer: string; note: string } {
-  return ZHORAI_ANSWERS[zhoraiOutcome(taught)];
 }

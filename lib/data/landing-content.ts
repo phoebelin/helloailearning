@@ -8,6 +8,7 @@
  */
 
 import { EXAMPLE_PROMPTS } from '@/lib/data/song-lab-data';
+import type { MindmapData } from '@/types/activity';
 
 export const NAV_WORDMARK = 'AI Learning for Kids';
 
@@ -156,33 +157,38 @@ export const ANIMATION_COPY = {
   frames: ['4%', '18%', '32%', '46%', '60%', '72%'],
 };
 
-export type FactId = 'whale' | 'shark' | 'dolphin' | 'octo';
-export const ZHORAI_FACTS: { id: FactId; text: string }[] = [
-  { id: 'whale', text: 'Whales breathe air' },
-  { id: 'shark', text: 'Sharks have gills' },
-  { id: 'dolphin', text: 'Dolphins breathe air' },
-  { id: 'octo', text: 'Octopuses have 8 arms' },
-];
-export const ZHORAI_COPY = {
-  teachStep: '1. Teach Zhorai about the ocean',
-  askStep: '2. Ask it a question',
-  askButton: '“Zhorai, is a dolphin a fish?”',
-  mindTitle: "Inside Zhorai's mind",
-  mindEmpty: 'Nothing yet. It only knows what you teach it.',
-};
-export const ZHORAI_ANSWERS = {
-  taught: {
-    answer: 'No! Dolphins breathe air, like whales. I think they are mammals.',
-    note: 'It answered from what you taught it.',
-  },
-  guessed: {
-    answer: 'Hmm. Dolphins live in the ocean and have fins, like sharks. So… a fish?',
-    note: 'Wrong! It never learned about dolphins. Teach it, then ask again.',
-  },
-  empty: {
-    answer: "I don't know anything about the ocean yet.",
-    note: 'Teach it something first.',
-  },
+/**
+ * The Learn row shows the real Zhorai "teach me" screen (components/activity/
+ * sentence-input-step.tsx) as it looks once a kid has added a few sentences and
+ * opened Zhorai's brain. The mind map is drawn by the activity's own
+ * MindmapVisualization, from the nodes below: dolphins in the middle, what
+ * Zhorai learned around it, each tied to the sentence that taught it.
+ */
+const ZHORAI_SENTENCES = [
+  'Dolphins live in the ocean.',
+  'Dolphins eat fish.',
+  'Dolphins breathe air.',
+  'Dolphins swim in groups called pods.',
+] as const;
+
+export const ZHORAI_SCREEN = {
+  animal: 'dolphins',
+  prompt: "Tell Zhorai three things about dolphins. Then take a look at Zhorai's brain!",
+  learnedTitle: 'What Zhorai learned from you about dolphins:',
+  sentences: ZHORAI_SENTENCES,
+  speakButton: 'Press and speak to add',
+  brainButton: "Hide Zhorai's brain",
+  brainIntro: "Here's a visualization of my brain about dolphins! Hover over the circles to see what sentences I learned.",
+  mindmap: {
+    nodes: [
+      { id: 'center-dolphins', label: 'dolphins', type: 'concept', color: 'purple', size: 120, sourceSentences: [...ZHORAI_SENTENCES], connections: [] },
+      { id: 'node-ocean', label: 'ocean', type: 'concept', color: 'blue', size: 100, sourceSentences: [ZHORAI_SENTENCES[0]], connections: ['center-dolphins'] },
+      { id: 'node-fish', label: 'fish', type: 'concept', color: 'blue', size: 100, sourceSentences: [ZHORAI_SENTENCES[1]], connections: ['center-dolphins'] },
+      { id: 'node-air', label: 'air', type: 'concept', color: 'blue', size: 100, sourceSentences: [ZHORAI_SENTENCES[2]], connections: ['center-dolphins'] },
+      { id: 'node-pods', label: 'pods', type: 'concept', color: 'blue', size: 100, sourceSentences: [ZHORAI_SENTENCES[3]], connections: ['center-dolphins'] },
+    ],
+    edges: ['ocean', 'fish', 'air', 'pods'].map((w) => ({ id: `edge-${w}`, source: 'center-dolphins', target: `node-${w}` })),
+  } satisfies MindmapData,
 };
 
 export type RecipientId = 'grandma' | 'friend' | 'class';

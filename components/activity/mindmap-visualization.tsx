@@ -289,7 +289,9 @@ export function MindmapVisualization({
     return (
       <div
         key={node.id}
-        className="absolute -translate-x-1/2 -translate-y-1/2"
+        // Centering lives in the inline transform only: Tailwind v4's translate
+        // utilities set the separate `translate` property, which would stack on it.
+        className="absolute"
         style={{
           left: position.x,
           top: position.y,

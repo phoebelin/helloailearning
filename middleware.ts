@@ -3,10 +3,12 @@ import {
   PREVIEW_COOKIE,
   PREVIEW_COOKIE_MAX_AGE,
   PREVIEW_PARAM,
+  clientIp,
   gateConfig,
   gateKind,
   passcodeToken,
   tokensEqual,
+  wrongGuessLimiter,
 } from '@/lib/preview-gate';
 
 /** Preview gate in front of the unlaunched product. See lib/preview-gate.ts. */
@@ -31,7 +33,19 @@ export async function middleware(request: NextRequest) {
       res.cookies.delete(PREVIEW_COOKIE);
       return res;
     }
-    if (expected && tokensEqual(await passcodeToken(given), expected)) {
+    if (expected) {
+      const ip = clientIp(request.headers);
+      const wait = wrongGuessLimiter.lockedFor(ip);
+      if (wait > 0) {
+        return new NextResponse('Too many wrong passcodes. Try again in 15 minutes.', {
+          status: 429,
+          headers: { 'Retry-After': String(wait), 'Content-Type': 'text/plain; charset=utf-8' },
+        });
+      }
+      if (!tokensEqual(await passcodeToken(given), expected)) {
+        wrongGuessLimiter.recordWrong(ip);
+        return NextResponse.redirect(new URL('/', url));
+      }
       const res = NextResponse.redirect(clean);
       res.cookies.set(PREVIEW_COOKIE, expected, {
         httpOnly: true,

@@ -41,6 +41,7 @@ test.describe('Waitlist API Verification', () => {
     
     // Should navigate to privacy page
     expect(page.url()).toContain('/privacy');
-    await expect(page.locator('text=Privacy policy coming soon')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Privacy Policy', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'The short version' })).toBeVisible();
   });
 });

@@ -34,7 +34,10 @@ export function scrollToHash(hash: string, duration = SCROLL_DURATION_MS): boole
   if (!target) return false;
 
   const start = window.scrollY;
-  const end = Math.max(0, start + target.getBoundingClientRect().top - stickyHeaderOffset());
+  // Pages whose sticky bar isn't a <header> (e.g. the shared Nav) can reserve
+  // room with CSS scroll-margin-top on the target instead.
+  const offset = stickyHeaderOffset() || parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  const end = Math.max(0, start + target.getBoundingClientRect().top - offset);
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   cancelAnimationFrame(frame);

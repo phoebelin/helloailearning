@@ -159,8 +159,8 @@ export const ANIMATION_COPY = {
 
 /**
  * The Learn row shows the real Zhorai "teach me" screen (components/activity/
- * sentence-input-step.tsx) as it looks once a kid has added a few sentences and
- * opened Zhorai's brain. The mind map is drawn by the activity's own
+ * sentence-input-step.tsx) as it looks once a kid has added a few sentences;
+ * "Show Zhorai's brain" opens the mind map below them. The mind map is drawn by the activity's own
  * MindmapVisualization, from the nodes below: dolphins in the middle, what
  * Zhorai learned around it, each tied to the sentence that taught it.
  */
@@ -177,7 +177,8 @@ export const ZHORAI_SCREEN = {
   learnedTitle: 'What Zhorai learned from you about dolphins:',
   sentences: ZHORAI_SENTENCES,
   speakButton: 'Press and speak to add',
-  brainButton: "Hide Zhorai's brain",
+  showBrain: "Show Zhorai's brain",
+  hideBrain: "Hide Zhorai's brain",
   brainIntro: "Here's a visualization of my brain about dolphins! Hover over the circles to see what sentences I learned.",
   mindmap: {
     nodes: [

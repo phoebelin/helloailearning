@@ -99,13 +99,20 @@ test.describe('Landing page', () => {
     await page.getByTestId('create-anim').getByRole('button', { name: 'Play the film' }).click();
     await expect(page.getByTestId('anim-walker')).toHaveAttribute('data-playing', 'true');
 
-    // Zhorai: the real teach screen, sentences in, brain open. Hovering a
-    // circle highlights the sentence that taught it (mobile shows the grid).
-    const sentences = page.getByTestId('zhorai-sentences');
-    await expect(sentences.getByRole('listitem')).toHaveCount(4);
+    // Zhorai: the sentences first; the button opens the brain and scrolls to it
+    // inside the browser window, which keeps its height.
+    const screen = page.getByTestId('zhorai-screen');
     const mind = page.getByTestId('zhorai-mind');
-    await mind.getByText('fish', { exact: true }).hover();
-    await expect(sentences.getByText('Dolphins eat fish.')).toHaveClass(/bg-\[#F4F0FF\]/);
+    await expect(page.getByTestId('zhorai-sentences').getByRole('listitem')).toHaveCount(4);
+    await expect(mind).toHaveCount(0);
+    const closedHeight = (await screen.boundingBox())!.height;
+    await screen.getByRole('button', { name: "Show Zhorai's brain" }).click();
+    await expect(mind.getByText('fish', { exact: true })).toBeInViewport({ ratio: 1 });
+    expect((await screen.boundingBox())!.height).toBe(closedHeight);
+    await mind.getByText('fish', { exact: true }).click();
+    await expect(mind.getByText('Dolphins eat fish.')).toBeVisible();
+    await screen.getByRole('button', { name: "Hide Zhorai's brain" }).click();
+    await expect(mind).toHaveCount(0);
 
     // Share: send to Grandma → message, then a reply; switching resets.
     await page.getByRole('button', { name: 'Send to Grandma' }).click();

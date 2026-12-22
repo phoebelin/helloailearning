@@ -60,7 +60,7 @@ export function LearnRow() {
               type="button"
               aria-expanded={open}
               onClick={() => setOpen((o) => !o)}
-              className="lp-btn lp-btn-quiet lp-press rounded-xl px-5 text-sm"
+              className="lp-btn lp-btn-quiet lp-press !rounded-xl px-5 !text-sm !font-semibold"
             >
               {open ? s.hideBrain : s.showBrain}
             </button>

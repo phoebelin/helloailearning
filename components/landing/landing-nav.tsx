@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { NAV_LINKS, NAV_WORDMARK, WAITLIST_COPY } from '@/lib/data/landing-content';
 import { useWaitlist } from '@/lib/context/waitlist-context';
+import { cn } from '@/lib/utils';
 import { scrollToHash } from '@/lib/landing/smooth-scroll';
 import { landingFontVars } from './fonts';
 
@@ -16,8 +17,9 @@ import { landingFontVars } from './fonts';
 export function LandingNav() {
   const { openWaitlist } = useWaitlist();
   const router = useRouter();
-  const onLanding = usePathname() === '/';
-  const href = (hash: string) => (onLanding ? hash : `/${hash}`);
+  const pathname = usePathname();
+  const onLanding = pathname === '/';
+  const href = (to: string) => (onLanding || to.startsWith('/') ? to : `/${to}`);
   const onJoin = () => (onLanding ? openWaitlist() : router.push('/?openWaitlist=1'));
 
   // Eased scroll to the section instead of the browser's instant jump.
@@ -34,7 +36,13 @@ export function LandingNav() {
         </a>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-7 text-[15px] font-semibold">
           {NAV_LINKS.map((l) => (
-            <a key={l.href} href={href(l.href)} onClick={onAnchorClick} className="hidden text-lp-ink no-underline md:inline">
+            <a
+              key={l.href}
+              href={href(l.href)}
+              onClick={onAnchorClick}
+              aria-current={pathname === l.href ? 'page' : undefined}
+              className={cn('text-lp-ink no-underline', l.href.startsWith('#') && 'hidden md:inline')}
+            >
               {l.label}
             </a>
           ))}

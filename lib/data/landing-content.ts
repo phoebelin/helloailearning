@@ -12,10 +12,11 @@ import type { MindmapData } from '@/types/activity';
 
 export const NAV_WORDMARK = 'AI Learning for Kids';
 
+/** `#hash` links are landing page sections; `/path` links are pages, shown on phones too. */
 export const NAV_LINKS = [
-  { label: 'Try it', href: '#try' },
   { label: 'How it works', href: '#features' },
   { label: 'Why it matters', href: '#impact' },
+  { label: 'Pricing', href: '/pricing' },
 ] as const;
 
 /**

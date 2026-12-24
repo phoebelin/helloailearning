@@ -1,20 +1,21 @@
 /**
- * Pricing page (/pricing) copy. DRAFT: `FREE_TOKENS` is a placeholder until the
- * free allowance is decided, and which features sit in which plan is a first
- * pass. Nothing is for sale yet, so every family button leads to the waitlist.
+ * Pricing page (/pricing) copy. DRAFT: plans, prices and credit amounts are a
+ * first pass. Nothing is for sale yet, so every family button leads to the
+ * waitlist. Creations are counted in credits (story 1, song 2, short film 5);
+ * short films aren't live, so only ever mention them as coming soon.
  */
 
-/** TODO: replace "X" with the real allowance before launch. */
-const FREE_TOKENS = 'X';
-const PLUS_PRICE = '$5.99';
+const PLUS_PRICE = '$9.99';
+const PLUS_YEARLY = '$79';
+const PLUS_CREDITS = 40;
 
 /** TODO: confirm this inbox exists before launch. */
 export const SCHOOLS_CONTACT_EMAIL = 'hello@ailearningforkids.com';
 
 export const PRICING_HEADER = {
   title: 'Pricing',
-  lead: 'Start free. Add more when you want it.',
-  body: 'Make songs, stories and films together, and learn how the AI behind them works.',
+  lead: 'Start free. Upgrade when your family wants to make more.',
+  body: 'Make songs and stories together, and learn how the AI behind them works.',
 } as const;
 
 export type AudienceId = 'families' | 'schools';
@@ -42,19 +43,23 @@ export const FAMILY_PLANS: FamilyPlan[] = [
     name: 'Free',
     price: '$0',
     per: '/month',
-    highlight: `${FREE_TOKENS} tokens`,
-    highlightNote: 'to make things with AI',
-    features: ['1 AI lesson', 'Make songs, stories and films', 'See how the AI made it'],
+    highlight: '2 starter creations',
+    highlightNote: 'one-time, songs or stories',
+    features: ['2 AI lessons (Teach Zhorai and Find the Secret Rule)', 'Make songs and stories', 'See how the AI made it'],
   },
   {
     id: 'plus',
-    name: 'Plus',
+    name: 'Family Plus',
     price: PLUS_PRICE,
-    per: '/child per month',
+    per: `/month for up to 3 kids (or ${PLUS_YEARLY}/year)`,
     builds: 'Everything in Free, and:',
-    highlight: 'More tokens',
-    highlightNote: 'for each child to keep making',
-    features: ['All AI lessons', 'More songs, stories and films'],
+    highlight: `${PLUS_CREDITS} creation credits/month`,
+    highlightNote: 'shared across the family (1 credit = a story, 2 credits = a song)',
+    features: [
+      'Up to 3 kids on one family plan',
+      'All AI lessons, plus new ones as they launch',
+      'More songs and stories (short films coming soon)',
+    ],
     featured: true,
   },
 ];
@@ -64,9 +69,10 @@ export const FAMILY_COMPARE = {
   featureLabel: 'Features',
   /** `true` renders as a check mark. */
   rows: [
-    { label: 'Tokens', free: FREE_TOKENS, plus: 'More' },
-    { label: 'AI lessons', free: '1', plus: 'All' },
-    { label: 'Make songs, stories and films', free: true, plus: true },
+    { label: 'Creation allowance', free: '2 starter creations (one-time)', plus: `${PLUS_CREDITS} credits/month` },
+    { label: 'Kids included', free: '1', plus: 'Up to 3' },
+    { label: 'AI lessons', free: '2', plus: 'All' },
+    { label: 'Make songs and stories', free: true, plus: true },
     { label: 'See how the AI made it', free: true, plus: true },
   ] as { label: string; free: string | true; plus: string | true }[],
 };
@@ -88,12 +94,12 @@ export const PRICING_FAQ = {
   title: 'Questions',
   items: [
     {
-      q: 'What is a token?',
-      a: 'Tokens are the small pieces an AI works in, a bit like syllables. Every song, story or film your child makes uses some of them.',
+      q: 'How do creation credits work?',
+      a: `Different projects take different amounts of AI work, so we use simple credits instead of confusing technical limits: 1 credit makes a story, and 2 credits make a song. When short films launch, they'll use 5 credits. Your family's ${PLUS_CREDITS} credits refresh every month.`,
     },
     {
       q: 'How does pricing work with more than one child?',
-      a: `Plus is ${PLUS_PRICE} a month for each child, so each one gets their own tokens and lessons.`,
+      a: `Family Plus is ${PLUS_PRICE} a month (or ${PLUS_YEARLY} a year) for up to 3 kids. Everyone shares the monthly creation credits and gets access to all AI lessons.`,
     },
     {
       q: 'Can I sign up now?',

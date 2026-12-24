@@ -109,7 +109,7 @@ function Families() {
                 {FAMILY_COMPARE.featureLabel}
               </th>
               {FAMILY_PLANS.map((p) => (
-                <th key={p.id} scope="col" className="w-[22%] px-2 py-4 text-center font-semibold">
+                <th key={p.id} scope="col" className="w-[28%] px-2 py-4 text-center font-semibold">
                   {p.name}
                 </th>
               ))}
@@ -122,7 +122,7 @@ function Families() {
                   {r.label}
                 </th>
                 {FAMILY_PLANS.map((p) => (
-                  <td key={p.id} className="px-2 py-4 text-center">
+                  <td key={p.id} className="text-balance px-2 py-4 text-center">
                     {r[p.id] === true ? <Check role="img" aria-label="Included" className="inline size-5" /> : r[p.id]}
                   </td>
                 ))}

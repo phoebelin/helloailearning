@@ -54,7 +54,7 @@ export const FAMILY_PLANS: FamilyPlan[] = [
     per: `/month for up to 3 kids (or ${PLUS_YEARLY}/year)`,
     builds: 'Everything in Free, and:',
     highlight: `${PLUS_CREDITS} creation credits/month`,
-    highlightNote: 'shared across the family (1 credit = a story, 2 credits = a song)',
+    highlightNote: 'shared across the family',
     features: [
       'Up to 3 kids on one family plan',
       'All AI lessons, plus new ones as they launch',
